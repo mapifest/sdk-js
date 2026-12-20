@@ -1,0 +1,43 @@
+{
+  "name": "@mapifest/sdk",
+  "version": "0.2.0",
+  "description": "Typed client for the Mapifest v0 API",
+  "license": "MIT",
+  "homepage": "https://docs.mapifest.com/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mapifest/sdk-js.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mapifest/sdk-js/issues"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./embed": {
+      "types": "./dist/embed.d.ts",
+      "default": "./dist/embed.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "zod": "^4.6.6"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "CHANGELOG.md",
+    "dist/",
+    "src/"
+  ]
+}
