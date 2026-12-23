@@ -13,11 +13,11 @@ import type { MediaUploadPhase } from './client.js'
  * What every answer carries, a success or a failure: the HTTP status, its text, and the address that answered.
  *
  * `status` is `0`, and `url` empty, when the client answers for itself, with no answer from the API to give: the
- * network failed, the call was refused before it was sent, or an upload failed or was cancelled. `error` then says
- * which.
+ * network failed, the call was refused before it was sent, an upload or a build failed, or a wait was cancelled, took
+ * too long or had no build to go by. `error` then says which.
  */
 export type ResponseMeta = { ok: boolean; status: number; statusText: string; url: string }
-export type ApiSuccess<T> = ResponseMeta & { ok: true; data: T }
+export type ApiSuccess<T> = ResponseMeta & { ok: true; data: T; error?: undefined }
 
 /**
  * What's wrong with a document, by field: each field's path with its messages, as the API refuses one.
@@ -29,9 +29,14 @@ export type ApiSuccess<T> = ResponseMeta & { ok: true; data: T }
  */
 export type FlatValidationErrors = Record<string, string[]>
 
+/** A string that isn't empty. */
+type NonEmptyString = `${any}${string}`
+
 export type ApiFailure = ResponseMeta & {
   ok: false
-  error: string
+  /** What went wrong, in words for a person. Never empty, so checking it is enough to know a failure by. */
+  error: NonEmptyString
+  data?: undefined
   /** What's wrong with the document you sent, by field, when the API says. */
   validationErrors?: FlatValidationErrors
   /**
@@ -42,12 +47,89 @@ export type ApiFailure = ResponseMeta & {
 }
 
 /**
- * What every method that calls the API answers, rather than throwing. Check `ok`: when it's `true`, `data` is the
- * answer; when it's `false`, `error` says what went wrong, and `status` is what to act on: 401 means there's no
- * session or it has expired, 403 that the session may not do this, 409 that something got there first, and 400 that
- * what you sent is wrong.
+ * What every method that calls the API answers, rather than throwing: `data`, what the API answered, or `error`, what
+ * went wrong. Check `error`, and `data` is there for TypeScript too:
+ *
+ * ```ts
+ * const { data: apps, error } = await api.listMapplications()
+ * if (error) throw new Error(error)
+ * ```
+ *
+ * `ok` tells the two apart as well, and `status` is what to act on: 401 means there's no session or it has expired,
+ * 403 that the session may not do this, 409 that something got there first, and 400 that what you sent is wrong.
  */
 export type ApiResponse<T> = ApiSuccess<T> | ApiFailure
+
+/**
+ * What to do with a failure, given once to `createMapifestApi` as its `handleError`, for every call the client makes:
+ * `error` says what went wrong, and `failure` is the whole answer, with the `status` to act on. It must not return,
+ * since the call has no data to answer with: throw, or end the process.
+ *
+ * TypeScript sees for itself that an arrow function doesn't return. One declared with `function` has to say so, with
+ * `never` as its return type: `function handleError(error: string): never`.
+ */
+export type HandleError = (error: string, failure: ApiFailure) => never
+
+/** An API token's scope, by its name or as `ApiTokenScope`'s member. */
+export type Scope = `${ApiTokenScope}`
+
+/** The scope each method needs of a session from an API token. A method that isn't here needs none. */
+export type NeededScopes = {
+  getProfile: 'READ'
+  listMapplications: 'READ'
+  listSharedMapplications: 'READ'
+  getMapplication: 'READ'
+  awaitPublish: 'READ'
+  awaitExport: 'READ'
+  getStorageStats: 'READ'
+  getBuildQuota: 'READ'
+  getDefaultMapplication: 'READ'
+  validateMapplication: 'READ'
+  getUploadStatus: 'READ'
+  awaitMediaUpload: 'READ'
+  listMessages: 'READ'
+  getMessage: 'READ'
+
+  createMapplication: 'WRITE'
+  updateMapplication: 'WRITE'
+  cloneMapplication: 'WRITE'
+  deleteMapplication: 'WRITE'
+  openForEditing: 'WRITE'
+  newMapplicationId: 'WRITE'
+  saveMapplication: 'WRITE'
+  uploadImage: 'WRITE'
+  uploadAudio: 'WRITE'
+  uploadAppIcon: 'WRITE'
+  getAudioPresignedUrl: 'WRITE'
+  getImagePresignedUrl: 'WRITE'
+  uploadToPresignedUrl: 'WRITE'
+  startMediaUpload: 'WRITE'
+  uploadMedia: 'WRITE'
+  generateSpeech: 'WRITE'
+  markMessageRead: 'WRITE'
+  markMessageUnread: 'WRITE'
+  deleteMessage: 'WRITE'
+
+  publishMapplication: 'PUBLISH'
+  unpublishMapplication: 'PUBLISH'
+  exportMapplication: 'PUBLISH'
+}
+
+/** The scopes each scope includes. */
+type IncludedScopes = {
+  READ: never
+  WRITE: 'READ'
+  PUBLISH: 'READ'
+  ADMIN_UI: 'READ' | 'WRITE' | 'PUBLISH'
+  ADMIN: never
+}
+
+/** Which of `Methods` a session with these scopes may call. */
+export type MethodsFor<Scopes extends Scope, Methods extends PropertyKey> = Methods extends keyof NeededScopes
+  ? NeededScopes[Methods] extends `${Scopes}` | IncludedScopes[`${Scopes}`]
+    ? Methods
+    : never
+  : Methods
 
 /** The account a session belongs to, as `exchangeApiToken` and `getProfile` answer it. */
 export type User = {
@@ -73,7 +155,7 @@ export type User = {
 
 /**
  * What `exchangeApiToken` answers: the session (`token`), which the client keeps and sends with every call, when it
- * expires (`expiresAt`, an hour after it was made), and the account it belongs to.
+ * expires (`expiresAt`, an hour after it was created), and the account it belongs to.
  */
 export type LoginResponse = {
   token: string
@@ -289,19 +371,26 @@ export type MapplicationRecord = {
    * until a publish or an export with `force: true` clears it.
    */
   exportInProgress?: boolean
+  /** Why the last export failed, in words for a person. Cleared when an export starts. */
+  exportError?: string
   /**
    * The last export that succeeded: `url` is where to download it, for a day after the export, `baseUrl` the address
-   * it was built for, and `version` the build it was.
+   * it was built for, and `version` the build it was. `isDetailReduced` is `true` when the map's border was too large
+   * for every detail inside it, and absent otherwise.
    */
   lastExport?: {
     url: string
     created: string
     version: number
     baseUrl: string
+    isDetailReduced?: boolean
   }
 }
 
-/** The five settings you edit beside the document, which go in `mapplication` with it. */
+/**
+ * The five settings you edit beside the document, which go in `mapplication` with it. One you leave out of a save stays
+ * as it was, where a field of the document takes its default.
+ */
 export type MapplicationSettings = {
   adminIds?: string[]
   listed?: boolean
@@ -401,6 +490,12 @@ export type MapplicationMigration = SchemaTypes['MapplicationMigration']
  */
 export type OpenForEditingResponse = MapplicationResponse & { migration?: MapplicationMigration }
 
+/** A mapplication that is live, at `{slug}.mapifest.app`, as `awaitPublish` answers it. */
+export type Published<Response> = Response & Required<Pick<MapplicationRecord, 'published' | 'slug'>>
+
+/** A mapplication whose last export is there to download, as `awaitExport` answers it. */
+export type WithExport<Response> = Response & Required<Pick<MapplicationRecord, 'lastExport'>>
+
 /**
  * What `listMapplications` tells of a mapplication's document: these fields and no others. Read the whole document
  * with `getMapplication`.
@@ -486,6 +581,25 @@ export type ValidateMapplicationResponse = {
  */
 export type DefaultMapplicationResponse = {
   mapplication: Partial<PublicDocument<MapplicationInput>>
+}
+
+/** A document to create a mapplication from, as {@link NewMapplication} describes it. */
+export type NewDocument<Shape extends { map: unknown; name: unknown; pwa: unknown; title: unknown }> = Pick<
+  Shape,
+  'name' | 'title'
+> &
+  Partial<Omit<Shape, 'id' | 'map' | 'name' | 'pwa' | 'title'>> & {
+    map?: Partial<Shape['map']>
+    pwa?: Partial<Shape['pwa']>
+  } & MapplicationSettings
+
+/**
+ * What `createMapplication` takes: a document's `name` and `title`, and any other field you want to set, the five
+ * {@link MapplicationSettings} included. The defaults fill in what you leave out, inside `map` and `pwa` too, so
+ * `map: { places }` is enough of a map. It takes no `id`, since the API issues one.
+ */
+export type NewMapplication = {
+  [Key in keyof NewDocument<PublicDocument<MapplicationInput>>]: NewDocument<PublicDocument<MapplicationInput>>[Key]
 }
 
 /**

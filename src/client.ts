@@ -1,4 +1,4 @@
-import { MediaKind } from './api-enums.js'
+import { MediaKind, MigrationOutcome } from './api-enums.js'
 import { type BaseUrl, newUrl, baseUrl as normaliseBase, type UrlLike } from './base-url.js'
 import { mediaUrl } from './media-url.js'
 import type { MapifestMessage } from '../dist/shared.js'
@@ -7,6 +7,7 @@ import { sleep } from './sleep.js'
 import type {
   ApiFailure,
   ApiResponse,
+  ApiSuccess,
   AudioUploadMeta,
   AudioUploadOptions,
   AudioUploadResponse,
@@ -18,16 +19,22 @@ import type {
   FlatValidationErrors,
   GenerateSpeechBody,
   GenerateSpeechResponse,
+  HandleError,
   ImageUploadOptions,
   ImageUploadResponse,
   ListMapplicationsResponse,
   LoginResponse,
+  MapplicationRecord,
   MapplicationResponse,
+  MethodsFor,
+  NewMapplication,
   NewMapplicationIdResponse,
   OpenForEditingResponse,
   PresignedUploadResponse,
   PresignOptions,
+  Published,
   PublishMapplicationResponse,
+  Scope,
   StorageStatsResponse,
   UnpublishMapplicationResponse,
   UploadedMedia,
@@ -36,6 +43,7 @@ import type {
   UploadStatusResponse,
   UserProfileResponse,
   ValidateMapplicationResponse,
+  WithExport,
 } from './types.js'
 
 /**
@@ -44,7 +52,7 @@ import type {
  */
 export type FetchLike = (input: UrlLike, init?: RequestInit) => Promise<Response>
 
-export type MapifestApiOptions = {
+export type ClientOptions = {
   /**
    * The API's address, with its version: `https://api.mapifest.com/v0`, with or without a trailing slash.
    *
@@ -64,6 +72,21 @@ export type MapifestApiOptions = {
   fetch?: FetchLike
 }
 
+/** The options of a client whose methods answer an `ApiResponse`, for you to check. */
+export type MapifestApiOptions = ClientOptions & {
+  /** Set it, and the client's methods answer their data alone: see {@link MapifestDataApiOptions}. */
+  handleError?: undefined
+}
+
+/** The options of a client whose methods answer their data alone, and hand every failure to your `handleError`. */
+export type MapifestDataApiOptions = ClientOptions & {
+  /**
+   * What to do with every failure, in place of answering it. It's called once for a call that fails, with the `error`
+   * and the whole failure, and must throw or end the process: see {@link HandleError}.
+   */
+  handleError: HandleError
+}
+
 type ApiRequestInit = Omit<RequestInit, 'body'> & { body?: RequestInit['body'] | Record<string, unknown> }
 
 const isPlainObject = (value: unknown): value is Record<string, unknown> =>
@@ -78,21 +101,45 @@ const pollInterval = (elapsedMs: number): number => (elapsedMs < 15_000 ? 1_000 
 
 const MAX_CONSECUTIVE_POLL_FAILURES = 5
 
-const aborted = <T>(): ApiResponse<T> => ({
-  ok: false,
-  status: 0,
-  statusText: 'Aborted',
-  url: '',
-  error: 'Upload cancelled',
-})
+const errorText = (error: string, fallback: string) => (error || fallback) as ApiFailure['error']
 
-const failed = <T>(error: string, statusText = 'Upload failed'): ApiResponse<T> => ({
+const failed = (error: string, statusText = 'Upload failed'): ApiFailure => ({
   ok: false,
   status: 0,
   statusText,
   url: '',
-  error,
+  error: errorText(error, statusText),
 })
+
+const aborted = (error = 'Upload cancelled') => failed(error, 'Aborted')
+
+const pollForVerdict = async <Read, Verdict>(
+  read: () => Promise<ApiResponse<Read>>,
+  verdictOn: (answer: ApiSuccess<Read>) => ApiResponse<Verdict> | undefined,
+  { signal, cancelled, timedOut }: { signal?: AbortSignal; cancelled: ApiFailure; timedOut: ApiFailure }
+): Promise<ApiResponse<Verdict>> => {
+  const startedAt = Date.now()
+  let consecutiveFailures = 0
+  for (;;) {
+    if (signal?.aborted) return cancelled
+    const answer = await read()
+    if (signal?.aborted) return cancelled
+    if (!answer.ok) {
+      consecutiveFailures += 1
+      if (consecutiveFailures >= MAX_CONSECUTIVE_POLL_FAILURES) return answer
+      await sleep(pollInterval(Date.now() - startedAt), signal)
+      continue
+    }
+    consecutiveFailures = 0
+
+    const verdict = verdictOn(answer)
+    if (verdict) return verdict
+
+    const elapsed = Date.now() - startedAt
+    if (elapsed > POLL_DEADLINE_MS) return timedOut
+    await sleep(pollInterval(elapsed), signal)
+  }
+}
 
 const describeBase = (baseUrl: unknown) => {
   try {
@@ -111,7 +158,7 @@ const refuseBase = (baseUrl: unknown, why: string, cause?: unknown): TypeError =
   return error
 }
 
-const resolveBase = (baseUrl: MapifestApiOptions['baseUrl']) => {
+const resolveBase = (baseUrl: ClientOptions['baseUrl']) => {
   let base: BaseUrl
   try {
     base = normaliseBase(baseUrl)
@@ -218,7 +265,7 @@ export const route = (literals: TemplateStringsArray, ...segments: string[]): Ro
   return { path: String.raw(literals, ...encoded) }
 }
 
-const refusedAt = <T>({ refusal }: { refusal: string }) => failed<T>(refusal, 'Invalid path segment')
+const refusedAt = ({ refusal }: { refusal: string }) => failed(refusal, 'Invalid path segment')
 
 const urlUnder = (base: BaseUrl, path: string) => {
   if (path.startsWith('/')) return undefined
@@ -230,8 +277,8 @@ const urlUnder = (base: BaseUrl, path: string) => {
   }
 }
 
-const refusedPath = <T>(path: string, base: BaseUrl) =>
-  failed<T>(
+const refusedPath = (path: string, base: BaseUrl) =>
+  failed(
     `@mapifest/sdk: request() takes a path relative to baseUrl (${base}) that stays under it, such as ` +
       `"mapplication", and ${JSON.stringify(path)} is not one, so nothing was sent: a leading slash, an ` +
       'address elsewhere and ".." that climbs out of baseUrl are refused.',
@@ -241,13 +288,30 @@ const refusedPath = <T>(path: string, base: BaseUrl) =>
 export const sendVia =
   (request: <T>(path: string, init: ApiRequestInit) => Promise<ApiResponse<T>>) =>
   async <T>(target: Route, init: ApiRequestInit, query?: URLSearchParams): Promise<ApiResponse<T>> => {
-    if ('refusal' in target) return refusedAt<T>(target)
+    if ('refusal' in target) return refusedAt(target)
     const search = query?.toString()
     return request<T>(search ? `${target.path}?${search}` : target.path, init)
   }
 
 const uploadStatusRoute = (mapplicationId: string, uploadId: string) =>
   route`media/${mapplicationId}/status/${uploadId}`
+
+const imageQuery = ({ size, resizeWidth, resizeHeight, noConvert }: ImageUploadOptions & { size?: number }) => {
+  const searchParams = new URLSearchParams()
+  if (size !== undefined) searchParams.set('size', size.toString())
+  if (resizeWidth) searchParams.set('resizeWidth', resizeWidth.toString())
+  if (resizeHeight) searchParams.set('resizeHeight', resizeHeight.toString())
+  if (noConvert) searchParams.set('noConvert', 'true')
+  return searchParams
+}
+
+const audioQuery = ({ size, bitrate, noConvert }: AudioUploadOptions & { size?: number }) => {
+  const searchParams = new URLSearchParams()
+  if (size !== undefined) searchParams.set('size', size.toString())
+  if (bitrate) searchParams.set('bitrate', bitrate.toString())
+  if (noConvert) searchParams.set('noConvert', 'true')
+  return searchParams
+}
 
 type UploadSteps = Pick<UploadMediaOptions, 'onPhase' | 'signal'>
 
@@ -285,28 +349,15 @@ export const awaitUploadVia = (request: <T>(path: string, init: ApiRequestInit) 
     if ('refusal' in statusRoute) return refusedAt(statusRoute)
 
     onPhase?.(MediaUploadPhase.PROCESSING)
-    const startedAt = Date.now()
-    let consecutiveFailures = 0
-    for (;;) {
-      if (signal?.aborted) return aborted()
-      const status = await send<UploadStatus<Meta>>(statusRoute, { method: 'GET' })
-      if (signal?.aborted) return aborted()
-      if (!status.ok) {
-        consecutiveFailures += 1
-        if (consecutiveFailures >= MAX_CONSECUTIVE_POLL_FAILURES) return status
-        await sleep(pollInterval(Date.now() - startedAt), signal)
-        continue
-      }
-      consecutiveFailures = 0
-
-      const { data } = status
-      if (data.status === 'error') return failed(data.message)
-      if (data.status === 'complete') return { ...status, data }
-
-      const elapsed = Date.now() - startedAt
-      if (elapsed > POLL_DEADLINE_MS) return failed('Processing timed out')
-      await sleep(pollInterval(elapsed), signal)
-    }
+    return pollForVerdict(
+      () => send<UploadStatus<Meta>>(statusRoute, { method: 'GET' }),
+      (answer) => {
+        const { data } = answer
+        if (data.status === 'error') return failed(data.message)
+        return data.status === 'complete' ? { ...answer, data } : undefined
+      },
+      { signal, cancelled: aborted(), timedOut: failed('Processing timed out') }
+    )
   }
 }
 
@@ -322,9 +373,20 @@ export type Answers = {
   getUploadStatus: UploadStatusResponse
 }
 
-type AnswersLike = Record<keyof Answers, unknown> & Pick<Answers, 'exchangeApiToken'>
+type AnswersLike = Record<keyof Answers, unknown> &
+  Pick<Answers, 'exchangeApiToken'> & {
+    getMapplication: MapplicationRecord
+    openForEditing: MapplicationRecord & Pick<OpenForEditingResponse, 'migration'> & { mapplication: unknown }
+  }
 
-export const createClient = <A extends AnswersLike = Answers>(options: MapifestApiOptions) => {
+const BUILD_STATE = {
+  [BuildKind.PUBLISH]: { flag: 'publishInProgress', failure: 'publishError', name: 'Publish' },
+  [BuildKind.EXPORT]: { flag: 'exportInProgress', failure: 'exportError', name: 'Export' },
+} as const
+
+export const createClient = <A extends AnswersLike = Answers, Created extends object = NewMapplication>(
+  options: ClientOptions
+) => {
   const base = resolveBase(options.baseUrl)
   const doFetch = options.fetch ?? ((input, init) => fetch(input, init))
   let token = options.token
@@ -354,7 +416,7 @@ export const createClient = <A extends AnswersLike = Answers>(options: MapifestA
 
   const request = async <T>(path: string, init: ApiRequestInit): Promise<ApiResponse<T>> => {
     const url = urlUnder(base, path)
-    if (!url) return refusedPath<T>(path, base)
+    if (!url) return refusedPath(path, base)
 
     let response: Response
     try {
@@ -373,14 +435,14 @@ export const createClient = <A extends AnswersLike = Answers>(options: MapifestA
         return { ok, status, statusText, url: responseUrl, error: `Request failed with status ${status}` }
       }
       const parsed = isPlainObject(body) ? body : undefined
-      const error = typeof parsed?.error === 'string' ? parsed.error : undefined
+      const error = typeof parsed?.error === 'string' ? parsed.error : ''
       const validationErrors = isFlatValidationErrors(parsed?.validationErrors) ? parsed.validationErrors : undefined
       return {
         ok,
         status,
         statusText,
         url: responseUrl,
-        error: error ?? `Request failed with status ${status}`,
+        error: errorText(error, `Request failed with status ${status}`),
         ...(validationErrors ? { validationErrors } : {}),
         body,
       }
@@ -412,6 +474,88 @@ export const createClient = <A extends AnswersLike = Answers>(options: MapifestA
     return result
   }
 
+  const readMapplication = (target: Route) => send<A['getMapplication']>(target, { method: 'GET' })
+
+  const openForEditing = (id: string) => send<A['openForEditing']>(route`mapplication-draft/${id}`, { method: 'POST' })
+
+  const newMapplicationId = () => request<NewMapplicationIdResponse>('mapplication-draft/new', { method: 'POST' })
+
+  const saveMapplication = (
+    mapplication: unknown,
+    isNew: boolean,
+    { expectedUpdated }: { expectedUpdated?: string } = {}
+  ) =>
+    request<A['saveMapplication']>('mapplication-draft', {
+      method: isNew ? 'POST' : 'PUT',
+      body: { mapplication, expectedUpdated },
+    })
+
+  const createMapplication = async (mapplication: Created): Promise<ApiResponse<A['saveMapplication']>> => {
+    const issued = await newMapplicationId()
+    if (!issued.ok) return issued
+    return saveMapplication({ ...mapplication, id: issued.data.id }, true)
+  }
+
+  const updateMapplication = async (
+    id: string,
+    change: (
+      mapplication: A['openForEditing']['mapplication']
+    ) => A['openForEditing']['mapplication'] | Promise<A['openForEditing']['mapplication']>
+  ): Promise<ApiResponse<A['saveMapplication']>> => {
+    const opened = await openForEditing(id)
+    if (!opened.ok) return opened
+    const { mapplication, migration, updated } = opened.data
+    if (migration?.kind === MigrationOutcome.REFUSED) {
+      return failed(
+        `This mapplication cannot be brought up to date, so it was not changed: it ${migration.reason}.`,
+        'Update refused'
+      )
+    }
+    return saveMapplication(await change(mapplication), false, { expectedUpdated: updated })
+  }
+
+  const awaitBuild = async (
+    id: string,
+    kind: BuildKind,
+    { signal }: { signal?: AbortSignal }
+  ): Promise<ApiResponse<A['getMapplication']>> => {
+    const target = route`mapplication/${id}`
+    if ('refusal' in target) return refusedAt(target)
+
+    const { flag, failure, name } = BUILD_STATE[kind]
+    return pollForVerdict(
+      () => readMapplication(target),
+      (answer) => {
+        if (answer.data[flag]) return undefined
+        const error = answer.data[failure]
+        return error ? failed(error, `${name} failed`) : answer
+      },
+      { signal, cancelled: aborted('Wait cancelled'), timedOut: failed(`${name} timed out`, `${name} failed`) }
+    )
+  }
+
+  const awaitPublish = async (
+    id: string,
+    { signal }: { signal?: AbortSignal } = {}
+  ): Promise<ApiResponse<Published<A['getMapplication']>>> => {
+    const ended = await awaitBuild(id, BuildKind.PUBLISH, { signal })
+    if (!ended.ok) return ended
+    const { published, slug } = ended.data
+    if (!published || !slug) return failed('This mapplication is not published', 'Publish failed')
+    return { ...ended, data: { ...ended.data, published, slug } }
+  }
+
+  const awaitExport = async (
+    id: string,
+    { signal }: { signal?: AbortSignal } = {}
+  ): Promise<ApiResponse<WithExport<A['getMapplication']>>> => {
+    const ended = await awaitBuild(id, BuildKind.EXPORT, { signal })
+    if (!ended.ok) return ended
+    const { lastExport } = ended.data
+    if (!lastExport) return failed('This mapplication has not been exported', 'Export failed')
+    return { ...ended, data: { ...ended.data, lastExport } }
+  }
+
   const sendUpload = <T>(target: Route, file: Blob, searchParams: URLSearchParams) =>
     send<T>(
       target,
@@ -425,15 +569,10 @@ export const createClient = <A extends AnswersLike = Answers>(options: MapifestA
     imageOptions: ImageUploadOptions = {},
     fileName?: string
   ): Promise<ApiResponse<ImageUploadResponse>> => {
-    const searchParams = new URLSearchParams()
-    if (imageOptions.resizeWidth) searchParams.set('resizeWidth', imageOptions.resizeWidth.toString())
-    if (imageOptions.resizeHeight) searchParams.set('resizeHeight', imageOptions.resizeHeight.toString())
-    if (imageOptions.noConvert) searchParams.set('noConvert', 'true')
-
     const target = fileName
       ? route`mapplication-draft/${mapplicationId}/upload/image/${fileName}`
       : route`mapplication-draft/${mapplicationId}/upload/image`
-    return sendUpload<ImageUploadResponse>(target, file, searchParams)
+    return sendUpload<ImageUploadResponse>(target, file, imageQuery(imageOptions))
   }
 
   const uploadAudio = async (
@@ -442,20 +581,19 @@ export const createClient = <A extends AnswersLike = Answers>(options: MapifestA
     audioOptions: AudioUploadOptions = {},
     fileName?: string
   ): Promise<ApiResponse<AudioUploadResponse>> => {
-    const searchParams = new URLSearchParams()
-    if (audioOptions.bitrate) searchParams.set('bitrate', audioOptions.bitrate.toString())
-    if (audioOptions.noConvert) searchParams.set('noConvert', 'true')
-
     const target = fileName
       ? route`mapplication-draft/${mapplicationId}/upload/audio/${fileName}`
       : route`mapplication-draft/${mapplicationId}/upload/audio`
-    return sendUpload<AudioUploadResponse>(target, file, searchParams)
+    return sendUpload<AudioUploadResponse>(target, file, audioQuery(audioOptions))
   }
 
   const uploadAppIcon = async (mapplicationId: string, file: Blob): Promise<ApiResponse<string>> => {
     const result = await uploadImage(mapplicationId, file, { resizeWidth: 512, resizeHeight: 512 })
     if (!result.ok) return result
-    return { ...result, data: mediaUrl(result.data) ?? '' }
+    const iconUrl = mediaUrl(result.data)
+    if (iconUrl) return { ...result, data: iconUrl }
+    const { status, statusText, url } = result
+    return { ok: false, status, statusText, url, error: `Expected an image address from ${url}` }
   }
 
   const getAudioPresignedUrl = async (
@@ -463,26 +601,17 @@ export const createClient = <A extends AnswersLike = Answers>(options: MapifestA
     audioOptions: AudioUploadOptions & PresignOptions,
     fileName?: string
   ): Promise<ApiResponse<PresignedUploadResponse>> => {
-    const searchParams = new URLSearchParams({ size: audioOptions.size.toString() })
-    if (audioOptions.bitrate) searchParams.set('bitrate', audioOptions.bitrate.toString())
-    if (audioOptions.noConvert) searchParams.set('noConvert', 'true')
-
     const target = fileName ? route`media/${mapplicationId}/audio/${fileName}` : route`media/${mapplicationId}/audio`
-    return send<PresignedUploadResponse>(target, { method: 'POST' }, searchParams)
+    return send<PresignedUploadResponse>(target, { method: 'POST' }, audioQuery(audioOptions))
   }
 
   const getImagePresignedUrl = async (
     mapplicationId: string,
     imageOptions: Pick<UploadMediaOptions, 'resizeWidth' | 'resizeHeight' | 'noConvert' | 'fileName'> & PresignOptions
   ): Promise<ApiResponse<PresignedUploadResponse>> => {
-    const searchParams = new URLSearchParams({ size: imageOptions.size.toString() })
-    if (imageOptions.resizeWidth) searchParams.set('resizeWidth', imageOptions.resizeWidth.toString())
-    if (imageOptions.resizeHeight) searchParams.set('resizeHeight', imageOptions.resizeHeight.toString())
-    if (imageOptions.noConvert) searchParams.set('noConvert', 'true')
-
     const { fileName } = imageOptions
     const target = fileName ? route`media/${mapplicationId}/image/${fileName}` : route`media/${mapplicationId}/image`
-    return send<PresignedUploadResponse>(target, { method: 'POST' }, searchParams)
+    return send<PresignedUploadResponse>(target, { method: 'POST' }, imageQuery(imageOptions))
   }
 
   const uploadToPresignedUrl = async (presignedUrl: string, file: Blob, signal?: AbortSignal) => {
@@ -614,10 +743,9 @@ export const createClient = <A extends AnswersLike = Answers>(options: MapifestA
       request<ListMapplicationsResponse>('mapifest-user/shared-mapplications', { method: 'GET' }),
     /**
      * A mapplication you own or are a co-admin of: its whole document as `mapplication`, and its state beside it, such
-     * as `published`, `publishInProgress` and `exportInProgress`. Read it while a publish or an export runs, to see
-     * when it ends.
+     * as `published`, `publishInProgress` and `exportInProgress`.
      */
-    getMapplication: (id: string) => send<A['getMapplication']>(route`mapplication/${id}`, { method: 'GET' }),
+    getMapplication: (id: string) => readMapplication(route`mapplication/${id}`),
     /**
      * Delete the mapplication and everything it has, for good. A published one is refused with 400, so unpublish it
      * first, and one being published with 409. When anything can't be deleted, the answer is 500 and the mapplication
@@ -626,9 +754,8 @@ export const createClient = <A extends AnswersLike = Answers>(options: MapifestA
     deleteMapplication: (id: string) =>
       send<DeleteMapplicationResponse>(route`mapplication/${id}`, { method: 'DELETE' }),
     /**
-     * Publish the mapplication as it was last saved, at its address on mapifest.app. It answers 202 at once, and the
-     * build goes on: read {@link getMapplication} until `publishInProgress` is `false`, and `publishError` says why a
-     * build failed.
+     * Publish the mapplication, as it was last saved, at the address its `desiredSlug` names on mapifest.app, which
+     * must be set first. It answers 202 at once, and the build goes on: {@link awaitPublish} waits for it.
      *
      * While a build of the mapplication is running, a publish answers 409, and {@link buildInProgressOf} says which.
      * `force: true` publishes all the same: use it when a person has been told a build is running and chose to go on,
@@ -644,6 +771,20 @@ export const createClient = <A extends AnswersLike = Answers>(options: MapifestA
         force ? new URLSearchParams({ force: 'true' }) : undefined
       ),
     /**
+     * Wait while a publish of the mapplication runs, and answer the mapplication as {@link getMapplication} does,
+     * published at `{slug}.mapifest.app`. A publish that failed answers why as `error`, and so does a mapplication
+     * that isn't published. It answers at once when no publish is running, going by the last one. `signal` stops the
+     * wait, not the publish, and answers `error: 'Wait cancelled'`.
+     *
+     * The address takes a little longer: for about a minute, a new one can still answer 404, even after it has first
+     * worked, and one already in use can show the previous version for a moment.
+     *
+     * A failed check is tried again: the wait gives up after five failures in a row, answering the last, or after 16
+     * minutes, answering `error: 'Publish timed out'`. By then the build is gone without clearing
+     * `publishInProgress`, so publish again with `force: true`.
+     */
+    awaitPublish,
+    /**
      * Take the published mapplication offline: its site is deleted, its address is free at once for anyone to publish
      * at, and its visitor statistics are deleted. The mapplication itself is kept, and publishing it again brings it
      * back. One that isn't published is refused with 400.
@@ -652,9 +793,9 @@ export const createClient = <A extends AnswersLike = Answers>(options: MapifestA
       send<UnpublishMapplicationResponse>(route`mapplication/${id}/unpublish`, { method: 'POST' }),
     /**
      * Build the mapplication, as it was last saved, for you to host at its `exportBaseUrl`, which must be set first.
-     * It answers 202 at once, and the build goes on: read {@link getMapplication} until `exportInProgress` is `false`,
-     * and download the export from `lastExport.url`, which works for a day. An export that fails leaves `lastExport` as
-     * it was. An export counts as one of the day's publishes.
+     * An export takes the map inside the border, `map.bounds`, so a mapplication without one is refused with 400.
+     * It answers 202 at once, and the build goes on: {@link awaitExport} waits for it, and answers where to download
+     * the export. An export counts as one of the day's publishes.
      *
      * `webServerConfig` names the web servers to set the export up for: see {@link InstallableServerConfig}. `force`
      * is as {@link publishMapplication}'s, except that a `webServerConfig` that's refused is answered first, leaving
@@ -670,6 +811,13 @@ export const createClient = <A extends AnswersLike = Answers>(options: MapifestA
       return send<ExportMapplicationResponse>(route`mapplication/${id}/export`, { method: 'POST' }, searchParams)
     },
     /**
+     * Wait while an export of the mapplication runs, and answer the mapplication as {@link getMapplication} does, with
+     * the export as `lastExport`: download it from `lastExport.url`, which works for a day. An export that failed
+     * answers why as `error`, and so does a mapplication that has never been exported. `signal`, and how long it
+     * waits, are as {@link awaitPublish}'s.
+     */
+    awaitExport,
+    /**
      * How much storage the mapplication takes, in bytes: as saved, its document and media, and as published. See
      * {@link StorageStatsResponse}.
      */
@@ -682,9 +830,9 @@ export const createClient = <A extends AnswersLike = Answers>(options: MapifestA
      */
     getBuildQuota: () => request<BuildQuotaResponse>('mapifest-user/build-quota', { method: 'GET' }),
     /**
-     * Make a new mapplication of yours from mapplication `id`, with its own copy of every file the original uses, so
-     * the copy keeps working whatever becomes of the original. The copy is never published. `name` is the copy's
-     * name; left out, it's the original's with ` (Clone)` after it.
+     * Create a mapplication of yours as a copy of mapplication `id`, with its own copy of every file the original uses,
+     * so it keeps working whatever becomes of the original. The copy is never published. `name` is the copy's name;
+     * left out, it's the original's with ` (Clone)` after it.
      *
      * One of yours, or one whose `adminIds` include you, is copied as last saved, with its settings and its `adminIds`.
      * One whose owner made you a co-admin, of that mapplication or of all of theirs ({@link listSharedMapplications}),
@@ -694,8 +842,8 @@ export const createClient = <A extends AnswersLike = Answers>(options: MapifestA
      *
      * A copy counts against your plan's daily limits: 429 once today's are used up, and 403 when your plan can't take
      * this copy at all, with more places or routes than it allows in an app or more files than it takes in a day. It's
-     * all or nothing: a 503 means nothing was made, and what it counted is given back unless it ran out of time. A 422
-     * means the original can't be copied, because it no longer passes validation or is larger than a copy may be.
+     * all or nothing: a 503 means nothing was created, and what it counted is given back unless it ran out of time. A
+     * 422 means the original can't be copied, because it no longer passes validation or is larger than a copy may be.
      */
     cloneMapplication: (id: string, options: { name?: string } = {}) =>
       send<A['cloneMapplication']>(route`mapplication/${id}/clone`, {
@@ -704,16 +852,36 @@ export const createClient = <A extends AnswersLike = Answers>(options: MapifestA
       }),
 
     /**
+     * Create a mapplication of yours from a `name`, a `title` and whatever else you want to set. The defaults fill in
+     * the rest, with the language and the time zone of your account: an account without a time zone has to send a
+     * `timezone` too. It asks {@link newMapplicationId} for an id and creates the mapplication with it.
+     *
+     * When the answer is lost, as with `status: 0`, the mapplication may have been created all the same: look for it
+     * with {@link listMapplications} before you try again. To know its id beforehand, take the two steps yourself, with
+     * {@link newMapplicationId} and {@link saveMapplication}.
+     */
+    createMapplication,
+    /**
+     * Change a mapplication: open it, hand its document to `change`, and save what `change` answers, which is the whole
+     * document as you want it. `change` may be `async`, and what it throws reaches you, with nothing saved.
+     *
+     * If someone saves the mapplication in the meantime, the save is refused with 409, storing nothing: call this
+     * again, and `change` gets the document as it is by then. A document stored at an older schema version is migrated
+     * first, and one that can't be migrated is left as it is, with the reason in `error`.
+     */
+    updateMapplication,
+    /**
      * Open a mapplication for editing: the answer is its document, with `updated`, which your save sends back as
      * `expectedUpdated`. Opening holds nothing, so anyone with access may have it open at once. A document stored at
      * an older schema version comes back migrated and not yet saved, or as stored if it can't be migrated, and
-     * `migration` says which and why: see {@link OpenForEditingResponse}.
+     * `migration` says which and why: see {@link OpenForEditingResponse}. {@link updateMapplication} opens and saves
+     * in one call.
      */
-    openForEditing: (id: string) => send<A['openForEditing']>(route`mapplication-draft/${id}`, { method: 'POST' }),
+    openForEditing,
     /**
-     * The document a new mapplication starts from, with the defaults filled in. To create one from it, give it the id
-     * {@link newMapplicationId} answers, a `name`, a `title` and, where it has none, a `timezone`: see
-     * {@link DefaultMapplicationResponse}.
+     * The document a new mapplication starts from, with the defaults filled in, for a form to show or a document to
+     * build on. {@link createMapplication} doesn't need it, since the defaults fill in what you leave out. It isn't
+     * whole: see {@link DefaultMapplicationResponse}.
      */
     getDefaultMapplication: () =>
       request<A['getDefaultMapplication']>('mapplication-draft/validate', { method: 'GET' }),
@@ -721,7 +889,7 @@ export const createClient = <A extends AnswersLike = Answers>(options: MapifestA
      * The id to create a new mapplication with: see {@link saveMapplication}. It's issued to you alone, and good for
      * at least a day.
      */
-    newMapplicationId: () => request<NewMapplicationIdResponse>('mapplication-draft/new', { method: 'POST' }),
+    newMapplicationId,
     /**
      * Check a document against the rules a save holds it to, and store nothing. A valid one answers the document
      * with its defaults filled in, and one that isn't is refused with 400 and `validationErrors`, what's wrong by
@@ -738,23 +906,20 @@ export const createClient = <A extends AnswersLike = Answers>(options: MapifestA
     /**
      * Create a mapplication (`isNew: true`), or save one, replacing its whole document: a field you leave out isn't
      * kept from what was stored but takes its default, so start from the `mapplication` you opened or read, and send
-     * it back whole.
+     * it back whole. Only the five settings, `adminIds`, `listed`, `desiredSlug`, `exportBaseUrl` and
+     * `analyticsEnabled`, stay as they were when you leave them out.
      *
      * A create takes an id from {@link newMapplicationId} and no other: one you made up, one issued to someone else,
      * and the placeholder in {@link getDefaultMapplication}'s answer are all refused with 400. Because you know the id
      * before the create, a create whose answer you lost is safe to check: read the mapplication by that id, or send
-     * the create again, which answers 409 once the first was made.
+     * the create again, which answers 409 once the first created it.
      *
      * `expectedUpdated` keeps a save from writing over one you never saw. Pass the `updated` that your last open,
      * read or save answered, and the save is refused with 409, storing nothing, if anyone has saved the mapplication
      * since. Only a save changes `updated`, so a publish or an export in between doesn't count. Left out, nothing is
      * compared.
      */
-    saveMapplication: (mapplication: unknown, isNew: boolean, { expectedUpdated }: { expectedUpdated?: string } = {}) =>
-      request<A['saveMapplication']>('mapplication-draft', {
-        method: isNew ? 'POST' : 'PUT',
-        body: { mapplication, expectedUpdated },
-      }),
+    saveMapplication,
 
     /**
      * Upload an image of up to about 4.5 MB in one call, which answers once it's processed: fitted into `resizeWidth`
@@ -859,14 +1024,91 @@ export const createClient = <A extends AnswersLike = Answers>(options: MapifestA
   }
 }
 
+const createPublicClient = (options: ClientOptions) => createClient(options)
+type PublicClient = ReturnType<typeof createPublicClient>
+
+/**
+ * The client {@link createMapifestApi} creates, with every method, or the ones the scopes you name allow: `MapifestApi`
+ * and `MapifestApi<'READ'>`. A client with more scopes can be used where one with fewer is asked for.
+ */
+export type MapifestApi<Scopes extends Scope = Scope> = Pick<PublicClient, MethodsFor<Scopes, keyof PublicClient>>
+
+/**
+ * The client {@link createMapifestApi} creates when it's given a `handleError`: {@link MapifestApi}, but each method
+ * that calls the API answers its data alone.
+ */
+export type MapifestDataApi<Scopes extends Scope = Scope> = Pick<
+  DataMethods<PublicClient>,
+  MethodsFor<Scopes, keyof PublicClient>
+>
+
+/** A method that answers its data alone, where the client's own answers an `ApiResponse`. */
+export type DataMethod<Client, Method extends keyof Client> = Method extends 'request'
+  ? <T>(path: string, init: ApiRequestInit) => Promise<T>
+  : Client[Method] extends (...args: infer Args) => Promise<ApiResponse<infer Data>>
+    ? (...args: Args) => Promise<Data>
+    : Client[Method]
+
+/** `Client`, but each method that calls the API answers its data alone. */
+export type DataMethods<Client> = { [Method in keyof Client]: DataMethod<Client, Method> }
+
+const WITHOUT_RESPONSE = { getToken: true, setToken: true, uploadToPresignedUrl: true } satisfies Record<
+  {
+    [Method in keyof PublicClient]: PublicClient[Method] extends (...args: never[]) => Promise<ApiResponse<unknown>>
+      ? never
+      : Method
+  }[keyof PublicClient],
+  true
+>
+
+export const answeringData = <Client extends object>(client: Client, handleError: HandleError) => {
+  const handOver: (error: string, failure: ApiFailure) => unknown = handleError
+  const dataOf =
+    (method: (...args: unknown[]) => Promise<ApiResponse<unknown>>) =>
+    async (...args: unknown[]) => {
+      const response = await method(...args)
+      if (response.ok) return response.data
+      await handOver(response.error, response)
+      throw new Error(response.error)
+    }
+  return Object.fromEntries(
+    Object.entries(client).map(([name, method]) => [name, name in WITHOUT_RESPONSE ? method : dataOf(method)])
+  ) as DataMethods<Client>
+}
+
+/**
+ * A client for the Mapifest v0 API whose methods answer their data alone. Every failure goes to `options.handleError`,
+ * which throws or ends the process, so there's nothing to check after a call:
+ *
+ * ```ts
+ * const api = createMapifestApi({
+ *   baseUrl: 'https://api.mapifest.com/v0',
+ *   handleError: (error) => {
+ *     throw new Error(error)
+ *   },
+ * })
+ * const apps = await api.listMapplications()
+ * ```
+ *
+ * The methods are the same as without one, and so are the scopes you can name, such as
+ * `createMapifestApi<'READ' | 'WRITE'>`.
+ */
+export function createMapifestApi<Scopes extends Scope = Scope>(
+  options: MapifestDataApiOptions
+): MapifestDataApi<Scopes>
 /**
  * A client for the Mapifest v0 API, with a method for each operation of its public reference.
  *
  * Every method that calls the API answers an `ApiResponse`, and doesn't throw when the API refuses the call or never
  * answers it. This function itself throws a `TypeError` when `options.baseUrl` isn't an absolute http or https address.
+ *
+ * Name your API token's scopes, as in `createMapifestApi<'READ' | 'WRITE'>`, and TypeScript offers only the methods
+ * they allow. They change the client's type and nothing else: what a session may do is up to its token.
  */
-export const createMapifestApi = (options: MapifestApiOptions) => createClient(options)
-
-export type MapifestApi = ReturnType<typeof createMapifestApi>
+export function createMapifestApi<Scopes extends Scope = Scope>(options: MapifestApiOptions): MapifestApi<Scopes>
+export function createMapifestApi(options: MapifestApiOptions | MapifestDataApiOptions) {
+  const client = createPublicClient(options)
+  return options.handleError ? answeringData(client, options.handleError) : client
+}
 
 export default createMapifestApi

@@ -164,20 +164,41 @@ var isFlatValidationErrors = (value) => isPlainObject(value) && Object.values(va
 var POLL_DEADLINE_MS = 960000;
 var pollInterval = (elapsedMs) => elapsedMs < 15000 ? 1000 : elapsedMs < 60000 ? 2000 : 5000;
 var MAX_CONSECUTIVE_POLL_FAILURES = 5;
-var aborted = () => ({
-  ok: false,
-  status: 0,
-  statusText: "Aborted",
-  url: "",
-  error: "Upload cancelled"
-});
+var errorText = (error, fallback) => error || fallback;
 var failed = (error, statusText = "Upload failed") => ({
   ok: false,
   status: 0,
   statusText,
   url: "",
-  error
+  error: errorText(error, statusText)
 });
+var aborted = (error = "Upload cancelled") => failed(error, "Aborted");
+var pollForVerdict = async (read, verdictOn, { signal, cancelled, timedOut }) => {
+  const startedAt = Date.now();
+  let consecutiveFailures = 0;
+  for (;; ) {
+    if (signal?.aborted)
+      return cancelled;
+    const answer = await read();
+    if (signal?.aborted)
+      return cancelled;
+    if (!answer.ok) {
+      consecutiveFailures += 1;
+      if (consecutiveFailures >= MAX_CONSECUTIVE_POLL_FAILURES)
+        return answer;
+      await sleep(pollInterval(Date.now() - startedAt), signal);
+      continue;
+    }
+    consecutiveFailures = 0;
+    const verdict = verdictOn(answer);
+    if (verdict)
+      return verdict;
+    const elapsed = Date.now() - startedAt;
+    if (elapsed > POLL_DEADLINE_MS)
+      return timedOut;
+    await sleep(pollInterval(elapsed), signal);
+  }
+};
 var describeBase = (baseUrl) => {
   try {
     return JSON.stringify(String(baseUrl));
@@ -277,6 +298,28 @@ var sendVia = (request) => async (target, init, query) => {
   return request(search ? `${target.path}?${search}` : target.path, init);
 };
 var uploadStatusRoute = (mapplicationId, uploadId) => route`media/${mapplicationId}/status/${uploadId}`;
+var imageQuery = ({ size, resizeWidth, resizeHeight, noConvert }) => {
+  const searchParams = new URLSearchParams;
+  if (size !== undefined)
+    searchParams.set("size", size.toString());
+  if (resizeWidth)
+    searchParams.set("resizeWidth", resizeWidth.toString());
+  if (resizeHeight)
+    searchParams.set("resizeHeight", resizeHeight.toString());
+  if (noConvert)
+    searchParams.set("noConvert", "true");
+  return searchParams;
+};
+var audioQuery = ({ size, bitrate, noConvert }) => {
+  const searchParams = new URLSearchParams;
+  if (size !== undefined)
+    searchParams.set("size", size.toString());
+  if (bitrate)
+    searchParams.set("bitrate", bitrate.toString());
+  if (noConvert)
+    searchParams.set("noConvert", "true");
+  return searchParams;
+};
 var sendFileVia = (put) => async (presign, file, { onPhase, signal }) => {
   if (signal?.aborted)
     return aborted();
@@ -302,33 +345,17 @@ var awaitUploadVia = (request) => {
     if ("refusal" in statusRoute)
       return refusedAt(statusRoute);
     onPhase?.("processing" /* PROCESSING */);
-    const startedAt = Date.now();
-    let consecutiveFailures = 0;
-    for (;; ) {
-      if (signal?.aborted)
-        return aborted();
-      const status = await send(statusRoute, { method: "GET" });
-      if (signal?.aborted)
-        return aborted();
-      if (!status.ok) {
-        consecutiveFailures += 1;
-        if (consecutiveFailures >= MAX_CONSECUTIVE_POLL_FAILURES)
-          return status;
-        await sleep(pollInterval(Date.now() - startedAt), signal);
-        continue;
-      }
-      consecutiveFailures = 0;
-      const { data } = status;
+    return pollForVerdict(() => send(statusRoute, { method: "GET" }), (answer) => {
+      const { data } = answer;
       if (data.status === "error")
         return failed(data.message);
-      if (data.status === "complete")
-        return { ...status, data };
-      const elapsed = Date.now() - startedAt;
-      if (elapsed > POLL_DEADLINE_MS)
-        return failed("Processing timed out");
-      await sleep(pollInterval(elapsed), signal);
-    }
+      return data.status === "complete" ? { ...answer, data } : undefined;
+    }, { signal, cancelled: aborted(), timedOut: failed("Processing timed out") });
   };
+};
+var BUILD_STATE = {
+  ["publish" /* PUBLISH */]: { flag: "publishInProgress", failure: "publishError", name: "Publish" },
+  ["export" /* EXPORT */]: { flag: "exportInProgress", failure: "exportError", name: "Export" }
 };
 var createClient = (options) => {
   const base = resolveBase(options.baseUrl);
@@ -375,14 +402,14 @@ var createClient = (options) => {
         return { ok, status, statusText, url: responseUrl, error: `Request failed with status ${status}` };
       }
       const parsed = isPlainObject(body) ? body : undefined;
-      const error = typeof parsed?.error === "string" ? parsed.error : undefined;
+      const error = typeof parsed?.error === "string" ? parsed.error : "";
       const validationErrors = isFlatValidationErrors(parsed?.validationErrors) ? parsed.validationErrors : undefined;
       return {
         ok,
         status,
         statusText,
         url: responseUrl,
-        error: error ?? `Request failed with status ${status}`,
+        error: errorText(error, `Request failed with status ${status}`),
         ...validationErrors ? { validationErrors } : {},
         body
       };
@@ -411,53 +438,86 @@ var createClient = (options) => {
       token = result.data.token;
     return result;
   };
+  const readMapplication = (target) => send(target, { method: "GET" });
+  const openForEditing = (id) => send(route`mapplication-draft/${id}`, { method: "POST" });
+  const newMapplicationId = () => request("mapplication-draft/new", { method: "POST" });
+  const saveMapplication = (mapplication, isNew, { expectedUpdated } = {}) => request("mapplication-draft", {
+    method: isNew ? "POST" : "PUT",
+    body: { mapplication, expectedUpdated }
+  });
+  const createMapplication = async (mapplication) => {
+    const issued = await newMapplicationId();
+    if (!issued.ok)
+      return issued;
+    return saveMapplication({ ...mapplication, id: issued.data.id }, true);
+  };
+  const updateMapplication = async (id, change) => {
+    const opened = await openForEditing(id);
+    if (!opened.ok)
+      return opened;
+    const { mapplication, migration, updated } = opened.data;
+    if (migration?.kind === "REFUSED" /* REFUSED */) {
+      return failed(`This mapplication cannot be brought up to date, so it was not changed: it ${migration.reason}.`, "Update refused");
+    }
+    return saveMapplication(await change(mapplication), false, { expectedUpdated: updated });
+  };
+  const awaitBuild = async (id, kind, { signal }) => {
+    const target = route`mapplication/${id}`;
+    if ("refusal" in target)
+      return refusedAt(target);
+    const { flag, failure, name } = BUILD_STATE[kind];
+    return pollForVerdict(() => readMapplication(target), (answer) => {
+      if (answer.data[flag])
+        return;
+      const error = answer.data[failure];
+      return error ? failed(error, `${name} failed`) : answer;
+    }, { signal, cancelled: aborted("Wait cancelled"), timedOut: failed(`${name} timed out`, `${name} failed`) });
+  };
+  const awaitPublish = async (id, { signal } = {}) => {
+    const ended = await awaitBuild(id, "publish" /* PUBLISH */, { signal });
+    if (!ended.ok)
+      return ended;
+    const { published, slug } = ended.data;
+    if (!published || !slug)
+      return failed("This mapplication is not published", "Publish failed");
+    return { ...ended, data: { ...ended.data, published, slug } };
+  };
+  const awaitExport = async (id, { signal } = {}) => {
+    const ended = await awaitBuild(id, "export" /* EXPORT */, { signal });
+    if (!ended.ok)
+      return ended;
+    const { lastExport } = ended.data;
+    if (!lastExport)
+      return failed("This mapplication has not been exported", "Export failed");
+    return { ...ended, data: { ...ended.data, lastExport } };
+  };
   const sendUpload = (target, file, searchParams) => send(target, { method: "POST", headers: { "Content-Type": file.type || "application/octet-stream" }, body: file }, searchParams);
   const uploadImage = async (mapplicationId, file, imageOptions = {}, fileName) => {
-    const searchParams = new URLSearchParams;
-    if (imageOptions.resizeWidth)
-      searchParams.set("resizeWidth", imageOptions.resizeWidth.toString());
-    if (imageOptions.resizeHeight)
-      searchParams.set("resizeHeight", imageOptions.resizeHeight.toString());
-    if (imageOptions.noConvert)
-      searchParams.set("noConvert", "true");
     const target = fileName ? route`mapplication-draft/${mapplicationId}/upload/image/${fileName}` : route`mapplication-draft/${mapplicationId}/upload/image`;
-    return sendUpload(target, file, searchParams);
+    return sendUpload(target, file, imageQuery(imageOptions));
   };
   const uploadAudio = async (mapplicationId, file, audioOptions = {}, fileName) => {
-    const searchParams = new URLSearchParams;
-    if (audioOptions.bitrate)
-      searchParams.set("bitrate", audioOptions.bitrate.toString());
-    if (audioOptions.noConvert)
-      searchParams.set("noConvert", "true");
     const target = fileName ? route`mapplication-draft/${mapplicationId}/upload/audio/${fileName}` : route`mapplication-draft/${mapplicationId}/upload/audio`;
-    return sendUpload(target, file, searchParams);
+    return sendUpload(target, file, audioQuery(audioOptions));
   };
   const uploadAppIcon = async (mapplicationId, file) => {
     const result = await uploadImage(mapplicationId, file, { resizeWidth: 512, resizeHeight: 512 });
     if (!result.ok)
       return result;
-    return { ...result, data: mediaUrl(result.data) ?? "" };
+    const iconUrl = mediaUrl(result.data);
+    if (iconUrl)
+      return { ...result, data: iconUrl };
+    const { status, statusText, url } = result;
+    return { ok: false, status, statusText, url, error: `Expected an image address from ${url}` };
   };
   const getAudioPresignedUrl = async (mapplicationId, audioOptions, fileName) => {
-    const searchParams = new URLSearchParams({ size: audioOptions.size.toString() });
-    if (audioOptions.bitrate)
-      searchParams.set("bitrate", audioOptions.bitrate.toString());
-    if (audioOptions.noConvert)
-      searchParams.set("noConvert", "true");
     const target = fileName ? route`media/${mapplicationId}/audio/${fileName}` : route`media/${mapplicationId}/audio`;
-    return send(target, { method: "POST" }, searchParams);
+    return send(target, { method: "POST" }, audioQuery(audioOptions));
   };
   const getImagePresignedUrl = async (mapplicationId, imageOptions) => {
-    const searchParams = new URLSearchParams({ size: imageOptions.size.toString() });
-    if (imageOptions.resizeWidth)
-      searchParams.set("resizeWidth", imageOptions.resizeWidth.toString());
-    if (imageOptions.resizeHeight)
-      searchParams.set("resizeHeight", imageOptions.resizeHeight.toString());
-    if (imageOptions.noConvert)
-      searchParams.set("noConvert", "true");
     const { fileName } = imageOptions;
     const target = fileName ? route`media/${mapplicationId}/image/${fileName}` : route`media/${mapplicationId}/image`;
-    return send(target, { method: "POST" }, searchParams);
+    return send(target, { method: "POST" }, imageQuery(imageOptions));
   };
   const uploadToPresignedUrl = async (presignedUrl, file, signal) => {
     try {
@@ -518,9 +578,10 @@ var createClient = (options) => {
     },
     listMapplications: () => request("mapplication", { method: "GET" }),
     listSharedMapplications: () => request("mapifest-user/shared-mapplications", { method: "GET" }),
-    getMapplication: (id) => send(route`mapplication/${id}`, { method: "GET" }),
+    getMapplication: (id) => readMapplication(route`mapplication/${id}`),
     deleteMapplication: (id) => send(route`mapplication/${id}`, { method: "DELETE" }),
     publishMapplication: (id, { force } = {}) => send(route`mapplication/${id}/publish`, { method: "POST" }, force ? new URLSearchParams({ force: "true" }) : undefined),
+    awaitPublish,
     unpublishMapplication: (id) => send(route`mapplication/${id}/unpublish`, { method: "POST" }),
     exportMapplication: (id, { force, webServerConfig } = {}) => {
       const searchParams = new URLSearchParams;
@@ -530,20 +591,20 @@ var createClient = (options) => {
         searchParams.set("force", "true");
       return send(route`mapplication/${id}/export`, { method: "POST" }, searchParams);
     },
+    awaitExport,
     getStorageStats: (id) => send(route`mapplication/${id}/storage-stats`, { method: "GET" }),
     getBuildQuota: () => request("mapifest-user/build-quota", { method: "GET" }),
     cloneMapplication: (id, options = {}) => send(route`mapplication/${id}/clone`, {
       method: "POST",
       body: options.name === undefined ? {} : { name: options.name }
     }),
-    openForEditing: (id) => send(route`mapplication-draft/${id}`, { method: "POST" }),
+    createMapplication,
+    updateMapplication,
+    openForEditing,
     getDefaultMapplication: () => request("mapplication-draft/validate", { method: "GET" }),
-    newMapplicationId: () => request("mapplication-draft/new", { method: "POST" }),
+    newMapplicationId,
     validateMapplication: (mapplication, flat = true) => request(flat ? "mapplication-draft/validate" : "mapplication-draft/validate?flat=false", { method: "POST", body: { mapplication } }),
-    saveMapplication: (mapplication, isNew, { expectedUpdated } = {}) => request("mapplication-draft", {
-      method: isNew ? "POST" : "PUT",
-      body: { mapplication, expectedUpdated }
-    }),
+    saveMapplication,
     uploadImage,
     uploadAudio,
     uploadAppIcon,
@@ -562,7 +623,23 @@ var createClient = (options) => {
     deleteMessage: (id) => send(route`messages/${id}`, { method: "DELETE" })
   };
 };
-var createMapifestApi = (options) => createClient(options);
+var createPublicClient = (options) => createClient(options);
+var WITHOUT_RESPONSE = { getToken: true, setToken: true, uploadToPresignedUrl: true };
+var answeringData = (client, handleError) => {
+  const handOver = handleError;
+  const dataOf = (method) => async (...args) => {
+    const response = await method(...args);
+    if (response.ok)
+      return response.data;
+    await handOver(response.error, response);
+    throw new Error(response.error);
+  };
+  return Object.fromEntries(Object.entries(client).map(([name, method]) => [name, name in WITHOUT_RESPONSE ? method : dataOf(method)]));
+};
+function createMapifestApi(options) {
+  const client = createPublicClient(options);
+  return options.handleError ? answeringData(client, options.handleError) : client;
+}
 export {
   AnalyticsEventApplication,
   ApiTokenScope,

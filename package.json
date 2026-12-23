@@ -1,6 +1,6 @@
 {
   "name": "@mapifest/sdk",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Typed client for the Mapifest v0 API",
   "license": "MIT",
   "homepage": "https://docs.mapifest.com/",

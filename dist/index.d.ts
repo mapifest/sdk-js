@@ -4,13 +4,12 @@
  * `PlaceKind.POINT` for a place's `kind`.
  */
 import { AnalyticsEventApplication, ApiTokenScope, InstallAnswer, MapifestMessage, MapifestMessageKind, Mapplication, MapplicationInput, MapplicationWithMeta, MediaKind, MigrationOutcome, OfflineLevel, PlaceKind, PlaceShapeKind, ReceiverKind, RoutePointKind, RoutingMode, RoutingProvider, SchemaTypes, StrokeStyle, StyleCategory, TimeTableEntryKind, UtilitySchemaTypes, Weekday } from "./shared.js";
-type UrlLike = string | URL;
 /**
  * What every answer carries, a success or a failure: the HTTP status, its text, and the address that answered.
  *
  * `status` is `0`, and `url` empty, when the client answers for itself, with no answer from the API to give: the
- * network failed, the call was refused before it was sent, or an upload failed or was cancelled. `error` then says
- * which.
+ * network failed, the call was refused before it was sent, an upload or a build failed, or a wait was cancelled, took
+ * too long or had no build to go by. `error` then says which.
  */
 type ResponseMeta = {
   ok: boolean;
@@ -21,6 +20,7 @@ type ResponseMeta = {
 type ApiSuccess<T> = ResponseMeta & {
   ok: true;
   data: T;
+  error?: undefined;
 };
 /**
  * What's wrong with a document, by field: each field's path with its messages, as the API refuses one.
@@ -31,9 +31,13 @@ type ApiSuccess<T> = ResponseMeta & {
  * ```
  */
 type FlatValidationErrors = Record<string, string[]>;
+/** A string that isn't empty. */
+type NonEmptyString = `${any}${string}`;
 type ApiFailure = ResponseMeta & {
   ok: false;
-  error: string;
+  /** What went wrong, in words for a person. Never empty, so checking it is enough to know a failure by. */
+  error: NonEmptyString;
+  data?: undefined;
   /** What's wrong with the document you sent, by field, when the API says. */
   validationErrors?: FlatValidationErrors;
   /**
@@ -43,12 +47,78 @@ type ApiFailure = ResponseMeta & {
   body?: unknown;
 };
 /**
- * What every method that calls the API answers, rather than throwing. Check `ok`: when it's `true`, `data` is the
- * answer; when it's `false`, `error` says what went wrong, and `status` is what to act on: 401 means there's no
- * session or it has expired, 403 that the session may not do this, 409 that something got there first, and 400 that
- * what you sent is wrong.
+ * What every method that calls the API answers, rather than throwing: `data`, what the API answered, or `error`, what
+ * went wrong. Check `error`, and `data` is there for TypeScript too:
+ *
+ * ```ts
+ * const { data: apps, error } = await api.listMapplications()
+ * if (error) throw new Error(error)
+ * ```
+ *
+ * `ok` tells the two apart as well, and `status` is what to act on: 401 means there's no session or it has expired,
+ * 403 that the session may not do this, 409 that something got there first, and 400 that what you sent is wrong.
  */
 type ApiResponse<T> = ApiSuccess<T> | ApiFailure;
+/**
+ * What to do with a failure, given once to `createMapifestApi` as its `handleError`, for every call the client makes:
+ * `error` says what went wrong, and `failure` is the whole answer, with the `status` to act on. It must not return,
+ * since the call has no data to answer with: throw, or end the process.
+ *
+ * TypeScript sees for itself that an arrow function doesn't return. One declared with `function` has to say so, with
+ * `never` as its return type: `function handleError(error: string): never`.
+ */
+type HandleError = (error: string, failure: ApiFailure) => never;
+/** An API token's scope, by its name or as `ApiTokenScope`'s member. */
+type Scope = `${ApiTokenScope}`;
+/** The scope each method needs of a session from an API token. A method that isn't here needs none. */
+type NeededScopes = {
+  getProfile: 'READ';
+  listMapplications: 'READ';
+  listSharedMapplications: 'READ';
+  getMapplication: 'READ';
+  awaitPublish: 'READ';
+  awaitExport: 'READ';
+  getStorageStats: 'READ';
+  getBuildQuota: 'READ';
+  getDefaultMapplication: 'READ';
+  validateMapplication: 'READ';
+  getUploadStatus: 'READ';
+  awaitMediaUpload: 'READ';
+  listMessages: 'READ';
+  getMessage: 'READ';
+  createMapplication: 'WRITE';
+  updateMapplication: 'WRITE';
+  cloneMapplication: 'WRITE';
+  deleteMapplication: 'WRITE';
+  openForEditing: 'WRITE';
+  newMapplicationId: 'WRITE';
+  saveMapplication: 'WRITE';
+  uploadImage: 'WRITE';
+  uploadAudio: 'WRITE';
+  uploadAppIcon: 'WRITE';
+  getAudioPresignedUrl: 'WRITE';
+  getImagePresignedUrl: 'WRITE';
+  uploadToPresignedUrl: 'WRITE';
+  startMediaUpload: 'WRITE';
+  uploadMedia: 'WRITE';
+  generateSpeech: 'WRITE';
+  markMessageRead: 'WRITE';
+  markMessageUnread: 'WRITE';
+  deleteMessage: 'WRITE';
+  publishMapplication: 'PUBLISH';
+  unpublishMapplication: 'PUBLISH';
+  exportMapplication: 'PUBLISH';
+};
+/** The scopes each scope includes. */
+type IncludedScopes = {
+  READ: never;
+  WRITE: 'READ';
+  PUBLISH: 'READ';
+  ADMIN_UI: 'READ' | 'WRITE' | 'PUBLISH';
+  ADMIN: never;
+};
+/** Which of `Methods` a session with these scopes may call. */
+type MethodsFor<Scopes extends Scope, Methods extends PropertyKey> = Methods extends keyof NeededScopes ? NeededScopes[Methods] extends `${Scopes}` | IncludedScopes[`${Scopes}`] ? Methods : never : Methods;
 /** The account a session belongs to, as `exchangeApiToken` and `getProfile` answer it. */
 type User = {
   userId: string;
@@ -72,7 +142,7 @@ type User = {
 };
 /**
  * What `exchangeApiToken` answers: the session (`token`), which the client keeps and sends with every call, when it
- * expires (`expiresAt`, an hour after it was made), and the account it belongs to.
+ * expires (`expiresAt`, an hour after it was created), and the account it belongs to.
  */
 type LoginResponse = {
   token: string;
@@ -295,18 +365,25 @@ type MapplicationRecord = {
    * until a publish or an export with `force: true` clears it.
    */
   exportInProgress?: boolean;
+  /** Why the last export failed, in words for a person. Cleared when an export starts. */
+  exportError?: string;
   /**
    * The last export that succeeded: `url` is where to download it, for a day after the export, `baseUrl` the address
-   * it was built for, and `version` the build it was.
+   * it was built for, and `version` the build it was. `isDetailReduced` is `true` when the map's border was too large
+   * for every detail inside it, and absent otherwise.
    */
   lastExport?: {
     url: string;
     created: string;
     version: number;
     baseUrl: string;
+    isDetailReduced?: boolean;
   };
 };
-/** The five settings you edit beside the document, which go in `mapplication` with it. */
+/**
+ * The five settings you edit beside the document, which go in `mapplication` with it. One you leave out of a save stays
+ * as it was, where a field of the document takes its default.
+ */
 type MapplicationSettings = {
   adminIds?: string[];
   listed?: boolean;
@@ -376,6 +453,10 @@ type MapplicationMigration = SchemaTypes['MapplicationMigration'];
 type OpenForEditingResponse = MapplicationResponse & {
   migration?: MapplicationMigration;
 };
+/** A mapplication that is live, at `{slug}.mapifest.app`, as `awaitPublish` answers it. */
+type Published<Response> = Response & Required<Pick<MapplicationRecord, 'published' | 'slug'>>;
+/** A mapplication whose last export is there to download, as `awaitExport` answers it. */
+type WithExport<Response> = Response & Required<Pick<MapplicationRecord, 'lastExport'>>;
 /**
  * What `listMapplications` tells of a mapplication's document: these fields and no others. Read the whole document
  * with `getMapplication`.
@@ -447,6 +528,22 @@ type ValidateMapplicationResponse = { [Key in keyof PublicDocument<Mapplication>
 type DefaultMapplicationResponse = {
   mapplication: Partial<PublicDocument<MapplicationInput>>;
 };
+/** A document to create a mapplication from, as {@link NewMapplication} describes it. */
+type NewDocument<Shape extends {
+  map: unknown;
+  name: unknown;
+  pwa: unknown;
+  title: unknown;
+}> = Pick<Shape, 'name' | 'title'> & Partial<Omit<Shape, 'id' | 'map' | 'name' | 'pwa' | 'title'>> & {
+  map?: Partial<Shape['map']>;
+  pwa?: Partial<Shape['pwa']>;
+} & MapplicationSettings;
+/**
+ * What `createMapplication` takes: a document's `name` and `title`, and any other field you want to set, the five
+ * {@link MapplicationSettings} included. The defaults fill in what you leave out, inside `map` and `pwa` too, so
+ * `map: { places }` is enough of a map. It takes no `id`, since the API issues one.
+ */
+type NewMapplication = { [Key in keyof NewDocument<PublicDocument<MapplicationInput>>]: NewDocument<PublicDocument<MapplicationInput>>[Key]; };
 /**
  * What `newMapplicationId` answers: the id to create a new mapplication with, issued to you alone. A create takes no
  * other, and it's good for at least a day.
@@ -463,12 +560,13 @@ type StorageStatsResponse = {
   totalSize: number;
   fileCount: number;
 };
+type UrlLike = string | URL;
 /**
  * A `fetch` of your own, for the client to call the API with: one that goes through a proxy or an agent, or a stub
  * for your tests.
  */
 type FetchLike = (input: UrlLike, init?: RequestInit) => Promise<Response>;
-type MapifestApiOptions = {
+type ClientOptions = {
   /**
    * The API's address, with its version: `https://api.mapifest.com/v0`, with or without a trailing slash.
    *
@@ -486,6 +584,19 @@ type MapifestApiOptions = {
   /** An id of your own for the calls this client makes, sent with each as its `x-request-id` header. */
   requestId?: string;
   fetch?: FetchLike;
+};
+/** The options of a client whose methods answer an `ApiResponse`, for you to check. */
+type MapifestApiOptions = ClientOptions & {
+  /** Set it, and the client's methods answer their data alone: see {@link MapifestDataApiOptions}. */
+  handleError?: undefined;
+};
+/** The options of a client whose methods answer their data alone, and hand every failure to your `handleError`. */
+type MapifestDataApiOptions = ClientOptions & {
+  /**
+   * What to do with every failure, in place of answering it. It's called once for a call that fails, with the `error`
+   * and the whole failure, and must throw or end the process: see {@link HandleError}.
+   */
+  handleError: HandleError;
 };
 type ApiRequestInit = Omit<RequestInit, 'body'> & {
   body?: RequestInit['body'] | Record<string, unknown>;
@@ -532,13 +643,7 @@ export declare enum MediaUploadPhase {
   UPLOADING = "uploading",
   PROCESSING = "processing"
 }
-/**
- * A client for the Mapifest v0 API, with a method for each operation of its public reference.
- *
- * Every method that calls the API answers an `ApiResponse`, and doesn't throw when the API refuses the call or never
- * answers it. This function itself throws a `TypeError` when `options.baseUrl` isn't an absolute http or https address.
- */
-export declare const createMapifestApi: (options: MapifestApiOptions) => {
+declare const createPublicClient: (options: ClientOptions) => {
   /**
    * Call an operation of the API that has no method here. `path` is relative to `baseUrl`, such as
    * `'mapplication'`, and goes as written, so encode any value you put in it yourself. A plain object as `body` is
@@ -583,8 +688,7 @@ export declare const createMapifestApi: (options: MapifestApiOptions) => {
   listSharedMapplications: () => Promise<ApiResponse<ListMapplicationsResponse>>;
   /**
    * A mapplication you own or are a co-admin of: its whole document as `mapplication`, and its state beside it, such
-   * as `published`, `publishInProgress` and `exportInProgress`. Read it while a publish or an export runs, to see
-   * when it ends.
+   * as `published`, `publishInProgress` and `exportInProgress`.
    */
   getMapplication: (id: string) => Promise<ApiResponse<MapplicationResponse>>;
   /**
@@ -594,9 +698,8 @@ export declare const createMapifestApi: (options: MapifestApiOptions) => {
    */
   deleteMapplication: (id: string) => Promise<ApiResponse<DeleteMapplicationResponse>>;
   /**
-   * Publish the mapplication as it was last saved, at its address on mapifest.app. It answers 202 at once, and the
-   * build goes on: read {@link getMapplication} until `publishInProgress` is `false`, and `publishError` says why a
-   * build failed.
+   * Publish the mapplication, as it was last saved, at the address its `desiredSlug` names on mapifest.app, which
+   * must be set first. It answers 202 at once, and the build goes on: {@link awaitPublish} waits for it.
    *
    * While a build of the mapplication is running, a publish answers 409, and {@link buildInProgressOf} says which.
    * `force: true` publishes all the same: use it when a person has been told a build is running and chose to go on,
@@ -609,6 +712,22 @@ export declare const createMapifestApi: (options: MapifestApiOptions) => {
     force?: boolean;
   }) => Promise<ApiResponse<PublishMapplicationResponse>>;
   /**
+   * Wait while a publish of the mapplication runs, and answer the mapplication as {@link getMapplication} does,
+   * published at `{slug}.mapifest.app`. A publish that failed answers why as `error`, and so does a mapplication
+   * that isn't published. It answers at once when no publish is running, going by the last one. `signal` stops the
+   * wait, not the publish, and answers `error: 'Wait cancelled'`.
+   *
+   * The address takes a little longer: for about a minute, a new one can still answer 404, even after it has first
+   * worked, and one already in use can show the previous version for a moment.
+   *
+   * A failed check is tried again: the wait gives up after five failures in a row, answering the last, or after 16
+   * minutes, answering `error: 'Publish timed out'`. By then the build is gone without clearing
+   * `publishInProgress`, so publish again with `force: true`.
+   */
+  awaitPublish: (id: string, { signal }?: {
+    signal?: AbortSignal;
+  }) => Promise<ApiResponse<Published<MapplicationResponse>>>;
+  /**
    * Take the published mapplication offline: its site is deleted, its address is free at once for anyone to publish
    * at, and its visitor statistics are deleted. The mapplication itself is kept, and publishing it again brings it
    * back. One that isn't published is refused with 400.
@@ -616,9 +735,9 @@ export declare const createMapifestApi: (options: MapifestApiOptions) => {
   unpublishMapplication: (id: string) => Promise<ApiResponse<UnpublishMapplicationResponse>>;
   /**
    * Build the mapplication, as it was last saved, for you to host at its `exportBaseUrl`, which must be set first.
-   * It answers 202 at once, and the build goes on: read {@link getMapplication} until `exportInProgress` is `false`,
-   * and download the export from `lastExport.url`, which works for a day. An export that fails leaves `lastExport` as
-   * it was. An export counts as one of the day's publishes.
+   * An export takes the map inside the border, `map.bounds`, so a mapplication without one is refused with 400.
+   * It answers 202 at once, and the build goes on: {@link awaitExport} waits for it, and answers where to download
+   * the export. An export counts as one of the day's publishes.
    *
    * `webServerConfig` names the web servers to set the export up for: see {@link InstallableServerConfig}. `force`
    * is as {@link publishMapplication}'s, except that a `webServerConfig` that's refused is answered first, leaving
@@ -628,6 +747,15 @@ export declare const createMapifestApi: (options: MapifestApiOptions) => {
     force?: boolean;
     webServerConfig?: string[];
   }) => Promise<ApiResponse<ExportMapplicationResponse>>;
+  /**
+   * Wait while an export of the mapplication runs, and answer the mapplication as {@link getMapplication} does, with
+   * the export as `lastExport`: download it from `lastExport.url`, which works for a day. An export that failed
+   * answers why as `error`, and so does a mapplication that has never been exported. `signal`, and how long it
+   * waits, are as {@link awaitPublish}'s.
+   */
+  awaitExport: (id: string, { signal }?: {
+    signal?: AbortSignal;
+  }) => Promise<ApiResponse<WithExport<MapplicationResponse>>>;
   /**
    * How much storage the mapplication takes, in bytes: as saved, its document and media, and as published. See
    * {@link StorageStatsResponse}.
@@ -640,9 +768,9 @@ export declare const createMapifestApi: (options: MapifestApiOptions) => {
    */
   getBuildQuota: () => Promise<ApiResponse<BuildQuotaResponse>>;
   /**
-   * Make a new mapplication of yours from mapplication `id`, with its own copy of every file the original uses, so
-   * the copy keeps working whatever becomes of the original. The copy is never published. `name` is the copy's
-   * name; left out, it's the original's with ` (Clone)` after it.
+   * Create a mapplication of yours as a copy of mapplication `id`, with its own copy of every file the original uses,
+   * so it keeps working whatever becomes of the original. The copy is never published. `name` is the copy's name;
+   * left out, it's the original's with ` (Clone)` after it.
    *
    * One of yours, or one whose `adminIds` include you, is copied as last saved, with its settings and its `adminIds`.
    * One whose owner made you a co-admin, of that mapplication or of all of theirs ({@link listSharedMapplications}),
@@ -652,23 +780,43 @@ export declare const createMapifestApi: (options: MapifestApiOptions) => {
    *
    * A copy counts against your plan's daily limits: 429 once today's are used up, and 403 when your plan can't take
    * this copy at all, with more places or routes than it allows in an app or more files than it takes in a day. It's
-   * all or nothing: a 503 means nothing was made, and what it counted is given back unless it ran out of time. A 422
-   * means the original can't be copied, because it no longer passes validation or is larger than a copy may be.
+   * all or nothing: a 503 means nothing was created, and what it counted is given back unless it ran out of time. A
+   * 422 means the original can't be copied, because it no longer passes validation or is larger than a copy may be.
    */
   cloneMapplication: (id: string, options?: {
     name?: string;
   }) => Promise<ApiResponse<MapplicationResponse>>;
   /**
+   * Create a mapplication of yours from a `name`, a `title` and whatever else you want to set. The defaults fill in
+   * the rest, with the language and the time zone of your account: an account without a time zone has to send a
+   * `timezone` too. It asks {@link newMapplicationId} for an id and creates the mapplication with it.
+   *
+   * When the answer is lost, as with `status: 0`, the mapplication may have been created all the same: look for it
+   * with {@link listMapplications} before you try again. To know its id beforehand, take the two steps yourself, with
+   * {@link newMapplicationId} and {@link saveMapplication}.
+   */
+  createMapplication: (mapplication: NewMapplication) => Promise<ApiResponse<MapplicationResponse>>;
+  /**
+   * Change a mapplication: open it, hand its document to `change`, and save what `change` answers, which is the whole
+   * document as you want it. `change` may be `async`, and what it throws reaches you, with nothing saved.
+   *
+   * If someone saves the mapplication in the meantime, the save is refused with 409, storing nothing: call this
+   * again, and `change` gets the document as it is by then. A document stored at an older schema version is migrated
+   * first, and one that can't be migrated is left as it is, with the reason in `error`.
+   */
+  updateMapplication: (id: string, change: (mapplication: WireMapplication) => Promise<WireMapplication> | WireMapplication) => Promise<ApiResponse<MapplicationResponse>>;
+  /**
    * Open a mapplication for editing: the answer is its document, with `updated`, which your save sends back as
    * `expectedUpdated`. Opening holds nothing, so anyone with access may have it open at once. A document stored at
    * an older schema version comes back migrated and not yet saved, or as stored if it can't be migrated, and
-   * `migration` says which and why: see {@link OpenForEditingResponse}.
+   * `migration` says which and why: see {@link OpenForEditingResponse}. {@link updateMapplication} opens and saves
+   * in one call.
    */
   openForEditing: (id: string) => Promise<ApiResponse<OpenForEditingResponse>>;
   /**
-   * The document a new mapplication starts from, with the defaults filled in. To create one from it, give it the id
-   * {@link newMapplicationId} answers, a `name`, a `title` and, where it has none, a `timezone`: see
-   * {@link DefaultMapplicationResponse}.
+   * The document a new mapplication starts from, with the defaults filled in, for a form to show or a document to
+   * build on. {@link createMapplication} doesn't need it, since the defaults fill in what you leave out. It isn't
+   * whole: see {@link DefaultMapplicationResponse}.
    */
   getDefaultMapplication: () => Promise<ApiResponse<DefaultMapplicationResponse>>;
   /**
@@ -688,12 +836,13 @@ export declare const createMapifestApi: (options: MapifestApiOptions) => {
   /**
    * Create a mapplication (`isNew: true`), or save one, replacing its whole document: a field you leave out isn't
    * kept from what was stored but takes its default, so start from the `mapplication` you opened or read, and send
-   * it back whole.
+   * it back whole. Only the five settings, `adminIds`, `listed`, `desiredSlug`, `exportBaseUrl` and
+   * `analyticsEnabled`, stay as they were when you leave them out.
    *
    * A create takes an id from {@link newMapplicationId} and no other: one you made up, one issued to someone else,
    * and the placeholder in {@link getDefaultMapplication}'s answer are all refused with 400. Because you know the id
    * before the create, a create whose answer you lost is safe to check: read the mapplication by that id, or send
-   * the create again, which answers 409 once the first was made.
+   * the create again, which answers 409 once the first created it.
    *
    * `expectedUpdated` keeps a save from writing over one you never saw. Pass the `updated` that your last open,
    * read or save answered, and the save is refused with 409, storing nothing, if anyone has saved the mapplication
@@ -802,5 +951,47 @@ export declare const createMapifestApi: (options: MapifestApiOptions) => {
    */
   deleteMessage: (id: string) => Promise<ApiResponse<MapifestMessage>>;
 };
-type MapifestApi = ReturnType<typeof createMapifestApi>;
-export { AnalyticsEventApplication, type ApiFailure, type ApiResponse, type ApiSuccess, ApiTokenScope, type AudioUploadMeta, type AudioUploadOptions, type AudioUploadResponse, type BuildQuotaResponse, type CloneMapplicationResponse, type DefaultMapplicationResponse, type DeleteMapplicationResponse, type ExportMapplicationResponse, type FetchLike, type FlatValidationErrors, type GenerateSpeechBody, type GenerateSpeechResponse, type GetMapplicationResponse, type ImageUploadOptions, type ImageUploadResponse, InstallAnswer, type ListMapplicationsResponse, type LoginResponse, type MapifestApi, type MapifestApiOptions, type MapifestMessage, MapifestMessageKind, type MapplicationMigration, type MapplicationRecord, type MapplicationResponse, type MapplicationSummary, type MapplicationSummaryResponse, MediaKind, type MediaSourceResponse, MigrationOutcome, type NewMapplicationIdResponse, OfflineLevel, type OpenForEditingResponse, PlaceKind, PlaceShapeKind, type PresignOptions, type PresignedUploadResponse, type PublishMapplicationResponse, ReceiverKind, type ResponseMeta, RoutePointKind, RoutingMode, RoutingProvider, type SaveMapplicationResponse, type StorageStatsResponse, StrokeStyle, StyleCategory, TimeTableEntryKind, type UnpublishMapplicationResponse, type UploadMediaOptions, type UploadStatusResponse, type UploadedMedia, type User, type UserProfileResponse, type ValidateMapplicationResponse, Weekday, type WireMapplication, createMapifestApi as default };
+type PublicClient = ReturnType<typeof createPublicClient>;
+/**
+ * The client {@link createMapifestApi} creates, with every method, or the ones the scopes you name allow: `MapifestApi`
+ * and `MapifestApi<'READ'>`. A client with more scopes can be used where one with fewer is asked for.
+ */
+type MapifestApi<Scopes extends Scope = Scope> = Pick<PublicClient, MethodsFor<Scopes, keyof PublicClient>>;
+/**
+ * The client {@link createMapifestApi} creates when it's given a `handleError`: {@link MapifestApi}, but each method
+ * that calls the API answers its data alone.
+ */
+type MapifestDataApi<Scopes extends Scope = Scope> = Pick<DataMethods<PublicClient>, MethodsFor<Scopes, keyof PublicClient>>;
+/** A method that answers its data alone, where the client's own answers an `ApiResponse`. */
+type DataMethod<Client, Method extends keyof Client> = Method extends 'request' ? <T>(path: string, init: ApiRequestInit) => Promise<T> : Client[Method] extends ((...args: infer Args) => Promise<ApiResponse<infer Data>>) ? (...args: Args) => Promise<Data> : Client[Method];
+/** `Client`, but each method that calls the API answers its data alone. */
+type DataMethods<Client> = { [Method in keyof Client]: DataMethod<Client, Method>; };
+/**
+ * A client for the Mapifest v0 API whose methods answer their data alone. Every failure goes to `options.handleError`,
+ * which throws or ends the process, so there's nothing to check after a call:
+ *
+ * ```ts
+ * const api = createMapifestApi({
+ *   baseUrl: 'https://api.mapifest.com/v0',
+ *   handleError: (error) => {
+ *     throw new Error(error)
+ *   },
+ * })
+ * const apps = await api.listMapplications()
+ * ```
+ *
+ * The methods are the same as without one, and so are the scopes you can name, such as
+ * `createMapifestApi<'READ' | 'WRITE'>`.
+ */
+export declare function createMapifestApi<Scopes extends Scope = Scope>(options: MapifestDataApiOptions): MapifestDataApi<Scopes>;
+/**
+ * A client for the Mapifest v0 API, with a method for each operation of its public reference.
+ *
+ * Every method that calls the API answers an `ApiResponse`, and doesn't throw when the API refuses the call or never
+ * answers it. This function itself throws a `TypeError` when `options.baseUrl` isn't an absolute http or https address.
+ *
+ * Name your API token's scopes, as in `createMapifestApi<'READ' | 'WRITE'>`, and TypeScript offers only the methods
+ * they allow. They change the client's type and nothing else: what a session may do is up to its token.
+ */
+export declare function createMapifestApi<Scopes extends Scope = Scope>(options: MapifestApiOptions): MapifestApi<Scopes>;
+export { AnalyticsEventApplication, type ApiFailure, type ApiResponse, type ApiSuccess, ApiTokenScope, type AudioUploadMeta, type AudioUploadOptions, type AudioUploadResponse, type BuildQuotaResponse, type CloneMapplicationResponse, type DefaultMapplicationResponse, type DeleteMapplicationResponse, type ExportMapplicationResponse, type FetchLike, type FlatValidationErrors, type GenerateSpeechBody, type GenerateSpeechResponse, type GetMapplicationResponse, type HandleError, type ImageUploadOptions, type ImageUploadResponse, InstallAnswer, type ListMapplicationsResponse, type LoginResponse, type MapifestApi, type MapifestApiOptions, type MapifestDataApi, type MapifestDataApiOptions, type MapifestMessage, MapifestMessageKind, type MapplicationMigration, type MapplicationRecord, type MapplicationResponse, type MapplicationSummary, type MapplicationSummaryResponse, MediaKind, type MediaSourceResponse, MigrationOutcome, type NewMapplication, type NewMapplicationIdResponse, OfflineLevel, type OpenForEditingResponse, PlaceKind, PlaceShapeKind, type PresignOptions, type PresignedUploadResponse, type PublishMapplicationResponse, ReceiverKind, type ResponseMeta, RoutePointKind, RoutingMode, RoutingProvider, type SaveMapplicationResponse, type StorageStatsResponse, StrokeStyle, StyleCategory, TimeTableEntryKind, type UnpublishMapplicationResponse, type UploadMediaOptions, type UploadStatusResponse, type UploadedMedia, type User, type UserProfileResponse, type ValidateMapplicationResponse, Weekday, type WireMapplication, createMapifestApi as default };
