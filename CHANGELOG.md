@@ -3,8 +3,46 @@
 What changed in each version of `@mapifest/sdk`, the newest first.
 
 The package stays at 0.x while the API is v0. A change that can break your code comes in a new minor version, such as
-0.4.0, and its entry here says what to do about it. Anything else comes in a patch, such as 0.3.1. The range npm writes
-when it installs the package, `^0.3.0`, takes the patches and leaves the next minor version for you to choose.
+0.5.0, and its entry here says what to do about it. Anything else comes in a patch, such as 0.4.1. The range npm writes
+when it installs the package, `^0.4.0`, takes the patches and leaves the next minor version for you to choose.
+
+## 0.4.0
+
+- **An app no longer has a font of its own.** `pwa.fontUrl` is gone from the types, so take it out of the documents you
+  send. A save that still sends it goes through and leaves it out, and from its next publish the app's text is in the
+  device's own font.
+- **The package brings a skill for AI assistants**, such as Claude Code. With it, an assistant creates a mapplication from
+  your programme or from public sources, changes one you have, and writes code with this package. The README says how to
+  turn it on, under *Use it with an AI assistant*.
+- **A save tells you which files are gone.** An upload that no save names within a day isn't kept, and a save that came
+  too late said nothing of it. Its answer now has `missingUploads`, the addresses of those files, so you can upload them
+  again. `createMapplication` and `updateMapplication` answer it too.
+- **An id from `newMapplicationId` doesn't expire.** It used to after about a day.
+- **`unpublishMapplication` is refused with 409 while the mapplication is being published**, as `deleteMapplication` is.
+  It used to go through, and the end of the publish put the mapplication back online.
+- **One picture's address no longer spoils another's.** A save that stores a picture you gave by its address used to
+  change every address that begins the same, such as `…?id=12` beside `…?id=1`. And the default picture that takes the
+  place of one that can't be fetched no longer goes into your texts and galleries.
+- **A copy of a mapplication whose `adminIds` include you starts afresh**, as a copy of any other you're a co-admin of
+  does. `cloneMapplication` used to give it the original's `adminIds` and settings, its owner's access included. A copy
+  of your own keeps them.
+- **A copy that starts afresh collects visitor statistics.** Its `analyticsEnabled` is `true`, where it used to be left
+  out, which means off. If you don't want them, make the copy with `analyticsEnabled: false`.
+- **A copy takes its settings in the same call.** Beside the `name`, `cloneMapplication` now takes the copy's `locales`
+  and `routing`, the view its map opens with, what the map shows, `listed` and `analyticsEnabled`, so there's no save to
+  make after it.
+- **Any CSS colour works, and is stored as hex.** An app whose `pwa.themeColor` was a name, such as `teal`, couldn't be
+  published, and one with `rgb(0 128 128)` had buttons you couldn't read. A save now turns every colour into hex, so
+  `teal` comes back as `#008080`.
+- **An image in a format that can't be opened says so.** A HEIC, HEIF or BMP image never went through, but the `error`
+  only said that processing failed, or told you to check the file and upload it again. Now it tells you to save the
+  image as JPEG first.
+
+Version 0.3.0 also brought three things its entry left out:
+
+- `exportError` says why a mapplication's last export failed, as `publishError` does for a publish.
+- `isDetailReduced`, in `lastExport`, is `true` when the map's border was too large for every detail inside it.
+- `uploadAppIcon` answers an `error` when the upload names no file, where it answered an empty address.
 
 ## 0.3.0
 

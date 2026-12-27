@@ -3,6 +3,7 @@ import type {
   Mapplication,
   MapplicationInput,
   MapplicationWithMeta,
+  NewAppSettings,
   SchemaTypes,
   UtilitySchemaTypes,
 } from '../dist/shared.js'
@@ -337,7 +338,7 @@ export type MapplicationRecord = {
    * until a publish or an export with `force: true` clears it.
    */
   publishInProgress: boolean
-  /** Why the last publish failed, in words for a person. Cleared when a publish starts. */
+  /** Why the last publish failed, in words for a person. Cleared when a publish starts, and by an unpublish. */
   publishError?: string
   slug?: string
   showcase?: {
@@ -464,9 +465,10 @@ export type GetMapplicationResponse = MapplicationResponse
 
 /**
  * What a save answers: what `getMapplication` does, with the `updated` the save gave it, for your next save to send
- * as `expectedUpdated`.
+ * as `expectedUpdated`. `missingUploads` is there only when files are gone: the addresses, as the document has them, of
+ * uploads that no save had named within a day. The rest is saved, so upload those files again and save.
  */
-export type SaveMapplicationResponse = MapplicationResponse
+export type SaveMapplicationResponse = MapplicationResponse & { missingUploads?: string[] }
 
 /**
  * What opening a mapplication for editing did to a document stored at an older schema version, by `kind`
@@ -522,10 +524,17 @@ export type MapplicationSummaryResponse = {
 export type ListMapplicationsResponse = MapplicationSummaryResponse[]
 
 /**
- * What `cloneMapplication` answers, as a save does: the new mapplication, which is yours, with an `id` of its own,
- * not the original's.
+ * What `cloneMapplication` takes: the copy's `name`, and what it's to start with. Each of the others is a document's
+ * field or one of the {@link MapplicationSettings}, under the same name, and one you leave out, inside `map` and its
+ * `display` too, stays as the copy would have had it.
  */
-export type CloneMapplicationResponse = SaveMapplicationResponse
+export type CloneMapplicationOptions = { name?: string } & NewAppSettings
+
+/**
+ * What `cloneMapplication` answers, as `getMapplication` does: the new mapplication, which is yours, with an `id` of
+ * its own, not the original's.
+ */
+export type CloneMapplicationResponse = MapplicationResponse
 
 export type DeleteMapplicationResponse = {
   success: boolean
@@ -604,7 +613,7 @@ export type NewMapplication = {
 
 /**
  * What `newMapplicationId` answers: the id to create a new mapplication with, issued to you alone. A create takes no
- * other, and it's good for at least a day.
+ * other, and it doesn't expire.
  */
 export type NewMapplicationIdResponse = {
   id: string

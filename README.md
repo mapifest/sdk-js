@@ -155,6 +155,7 @@ only reads can take a `MapifestApi<'READ'>`, and any client whose scopes include
 
 A session from an API token can't list, create or revoke tokens, so a leaked token can't create more. If one leaks,
 revoke it on your Profile: it no longer exchanges, though a session it was already exchanged for lasts out its hour.
+Then look at who is on each mapplication's Info tab, since anyone who was added with the token stays.
 
 ## `baseUrl` includes the version
 
@@ -180,7 +181,8 @@ if (error) throw new Error(error)
 draft.media.push(item)
 ```
 
-Save the document within a day of the upload: an upload no save names isn't kept.
+Save the document within a day of the upload: an upload no save names isn't kept. A save that comes too late for some
+answers their addresses as `missingUploads`, so you know which files to upload again.
 
 `uploadImage` and `uploadAudio` send a smaller file, of up to about 4.5 MB, in one call. An image is a media item once
 you add its `kind`:
@@ -256,9 +258,71 @@ const response = await api.saveMapplication(
 ```
 
 Then a create whose answer you lost is safe to check: read the mapplication by that id, or send the create again,
-which answers 409 once the first created it. An issued id is good for at least a day. A create takes an id from
+which answers 409 once the first created it. An issued id doesn't expire. A create takes an id from
 `newMapplicationId` and no other: one you made up, one issued to someone else, and the defaults' placeholder are all
 refused with 400.
+
+### Places, opening hours and programmes
+
+A mapplication's places are in `map.places`. This adds one with a pin, its weekly opening hours and an evening in its
+programme, and sets the mapplication's time zone and language:
+
+```ts
+import { randomUUID } from 'node:crypto'
+import { PlaceKind, TimeTableEntryKind, Weekday } from '@mapifest/sdk'
+
+const { data: app, error } = await api.updateMapplication(id, (mapplication) => ({
+  ...mapplication,
+  timezone: 'Europe/Helsinki',
+  locales: ['en-GB'],
+  map: {
+    ...mapplication.map,
+    places: [
+      ...mapplication.map.places,
+      {
+        id: 'harbour-cafe',
+        kind: PlaceKind.POINT,
+        title: 'Harbour Café',
+        description: 'Fish soup, and **live music** on Saturdays.',
+        coordinates: [24.9524, 60.1675], // longitude, latitude
+        icon: { url: 'https://static.mapifest.com/marker-icons/v4/phosphor/fork-knife-duotone.svg', size: 48 },
+        media: [],
+        timeTable: [
+          {
+            id: randomUUID(),
+            kind: TimeTableEntryKind.RECURRING,
+            days: [Weekday.FRIDAY, Weekday.SATURDAY, Weekday.SUNDAY],
+            opens: '10:00',
+            closes: '22:00',
+          },
+          {
+            id: randomUUID(),
+            kind: TimeTableEntryKind.DATED,
+            title: 'Accordion evening',
+            startTime: '2027-07-10T16:30:00Z', // 19:30 in Helsinki
+            endTime: '2027-07-10T18:00:00Z', // 21:00
+          },
+        ],
+      },
+    ],
+  },
+}))
+if (error) throw new Error(error)
+```
+
+- **A position is `[longitude, latitude]`**, the longitude first. The other way round is usually saved too, and puts the
+  place somewhere else in the world.
+- **A programme's times are in UTC**, with the `Z` at the end. Helsinki is three hours ahead of it in summer and two in
+  winter, so 19:30 in July is `16:30:00Z`. The app shows it as 19:30, in the mapplication's `timezone`. An entry needs
+  both a start and an end.
+- **Weekly hours are local times**, as they are on the door. One that closes before it opens is open past midnight.
+- **The place's `id` ends its page's address**, here `/place/harbour-cafe`. It's in lowercase letters, digits and single
+  hyphens, or a UUID. Keep it when you change the place, or links to its page stop working. A programme entry's `id` is
+  a UUID.
+- **The `icon` is an address of ours.** The names to put in it are in the package, in
+  [`skills/mapifest/icons.md`](https://github.com/mapifest/sdk-js/blob/main/skills/mapifest/icons.md).
+- **The first of `locales` says how times look**, as well as which language the app is in: `en-GB` gives 19:30, and `en`
+  07:30 PM.
 
 ## Change a mapplication
 
@@ -275,6 +339,9 @@ if (error) throw new Error(error)
 Answer the whole document, since a save replaces it: a field you leave out isn't kept from what was stored, but takes
 its default. Only the five settings, `adminIds`, `listed`, `desiredSlug`, `exportBaseUrl` and `analyticsEnabled`, stay
 as they were when you leave them out. What your function throws, the call throws, and nothing is saved.
+
+A save also deletes the photos and recordings that neither the new version nor the published app uses. No earlier version
+is kept, so download any you may want back before you save.
 
 If someone else saves the mapplication in the meantime, yours is refused with 409, and nothing of it is stored. Call
 `updateMapplication` again, and your function gets the document as it is by then.
@@ -353,11 +420,23 @@ if (error) throw new Error(error)
 console.log(copy.id) // the new mapplication's id
 ```
 
-One of yours, or one whose `adminIds` include you, is copied as last saved, with its settings and its `adminIds`. One
-whose owner made you a co-admin, of that mapplication or of all of theirs, is copied as last saved too, but starts as a
-new app would: no co-admins but you, no export address, not listed, statistics off. Anyone else's must be listed and
-published, and is copied as published, starting as a new app would too. No copy keeps the co-admins added on the
-original's Info tab in admin.
+Beside the name you can choose what the copy starts with: its languages (`locales`), its directions (`routing`), the
+view its map opens with and what the map shows (`map`), and whether it's `listed` and collects statistics
+(`analyticsEnabled`). What you leave out isn't touched, so this changes the view and turns 3D buildings off, and nothing
+else:
+
+```ts
+await api.cloneMapplication(sourceId, {
+  name: 'My City Tour',
+  map: { center: [24.9384, 60.1699], initialZoom: 13, display: { buildings3d: false } },
+})
+```
+
+One of yours is copied as last saved, with its settings and its `adminIds`. One you're a co-admin of, whether its
+`adminIds` include you or its owner made you one of that mapplication or of all of theirs, is copied as last saved too,
+but starts afresh: no co-admins but you, no export address, not listed, statistics on. Anyone else's must be listed and
+published, and is copied as published, starting afresh too. No copy keeps the co-admins added on the original's Info tab
+in admin.
 
 A copy is never published, and counts against your plan's daily limits: 429 once today's are used up, and 403 when
 your plan can't take this copy at all. It's all or nothing: a 503 means nothing was created. A 422 means the original
@@ -396,6 +475,30 @@ WebView gets the same events without it, with nothing to connect: each event arr
 React Native, that's the WebView's own messages; on iOS, a `WKScriptMessageHandler` named `mapifest`; on Android, a
 JavaScript interface named `MapifestBridge`, with a `postMessage` method; and in Flutter, a `JavaScriptChannel` of
 that name.
+
+## Use it with an AI assistant
+
+The package brings a skill, a set of instructions, for AI assistants that run code, such as Claude Code. With it, an
+assistant creates a mapplication from your programme or brochure or from public sources, changes one you have, puts one
+on your web page, and writes code with this package. To turn it on, run this where the package is installed:
+
+```sh
+npx skills sync
+```
+
+Or take the skill from GitHub, and the assistant installs the package itself:
+
+```sh
+npx skills add mapifest/sdk-js
+```
+
+Both need Node 22.20 or later. The assistant reads your API token from the environment variable `MAPIFEST_API_TOKEN`, so
+set it there before you start the assistant, and don't write it in the chat. A token with Read and Write is enough: the
+assistant saves, and you look the map over in admin and publish it there. With a token that has Publish as well, it can
+publish when you tell it to, and asks you first.
+
+Before each change, the assistant keeps a copy of the mapplication on your computer, since Mapifest keeps no earlier
+version. Keep that folder for as long as you may want something back.
 
 ## Where it runs
 

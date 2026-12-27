@@ -121,7 +121,7 @@ export type AnalyticsEventApplicationData = {
 export type AnalyticsEventApplicationWithData = keyof AnalyticsEventApplicationData;
 export type AnalyticsEventApplicationWithoutData = Exclude<AnalyticsEventApplication, AnalyticsEventApplicationWithData>;
 declare namespace schemas_d_exports {
-  export { MAPPLICATION_SCHEMA_VERSION, areaPlace, authoredRoute, buildMeta, buildPlan, mapifestMessage, mapplication, mapplicationForBuild, mapplicationMap, mapplicationMeta, mapplicationMigration, mapplicationPwa, mapplicationWithMeta, place, placeShape, pointPlace, publishedMapplication, publishedMeta, routeCard, routeLeg, routePoint, semver, sendNotificationInput, withheldEvents };
+  export { MAPPLICATION_SCHEMA_VERSION, areaPlace, authoredRoute, buildMeta, buildPlan, mapifestMessage, mapplication, mapplicationForBuild, mapplicationMap, mapplicationMeta, mapplicationMigration, mapplicationPwa, mapplicationWithMeta, newAppSettings, place, placeShape, pointPlace, publishedMapplication, publishedMeta, routeCard, routeLeg, routePoint, semver, sendNotificationInput, withheldEvents };
 }
 declare const placeShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
   kind: z.ZodLiteral<PlaceShapeKind.RECTANGLE>;
@@ -1979,7 +1979,6 @@ declare const mapplicationPwa: z.ZodObject<{
     sizes: z.ZodOptional<z.ZodString>;
     type: z.ZodOptional<z.ZodString>;
   }, z.core.$strip>>>;
-  fontUrl: z.ZodOptional<z.ZodString>;
   displayOverride: z.ZodOptional<z.ZodArray<z.ZodEnum<{
     browser: "browser";
     fullscreen: "fullscreen";
@@ -2900,7 +2899,6 @@ declare const mapplication: z.ZodObject<{
       sizes: z.ZodOptional<z.ZodString>;
       type: z.ZodOptional<z.ZodString>;
     }, z.core.$strip>>>;
-    fontUrl: z.ZodOptional<z.ZodString>;
     displayOverride: z.ZodOptional<z.ZodArray<z.ZodEnum<{
       browser: "browser";
       fullscreen: "fullscreen";
@@ -3822,7 +3820,6 @@ declare const mapplicationWithMeta: z.ZodObject<{
       sizes: z.ZodOptional<z.ZodString>;
       type: z.ZodOptional<z.ZodString>;
     }, z.core.$strip>>>;
-    fontUrl: z.ZodOptional<z.ZodString>;
     displayOverride: z.ZodOptional<z.ZodArray<z.ZodEnum<{
       browser: "browser";
       fullscreen: "fullscreen";
@@ -4760,7 +4757,6 @@ declare const mapplicationForBuild: z.ZodObject<{
       sizes: z.ZodOptional<z.ZodString>;
       type: z.ZodOptional<z.ZodString>;
     }, z.core.$strip>>>;
-    fontUrl: z.ZodOptional<z.ZodString>;
     displayOverride: z.ZodOptional<z.ZodArray<z.ZodEnum<{
       browser: "browser";
       fullscreen: "fullscreen";
@@ -5032,7 +5028,6 @@ declare const publishedMapplication: z.ZodObject<{
       sizes: z.ZodOptional<z.ZodString>;
       type: z.ZodOptional<z.ZodString>;
     }, z.core.$strip>>>;
-    fontUrl: z.ZodOptional<z.ZodString>;
     displayOverride: z.ZodOptional<z.ZodArray<z.ZodEnum<{
       browser: "browser";
       fullscreen: "fullscreen";
@@ -5646,6 +5641,25 @@ declare const mapplicationMigration: z.ZodDiscriminatedUnion<[z.ZodObject<{
   kind: z.ZodLiteral<MigrationOutcome.REFUSED>;
   reason: z.ZodString;
 }, z.core.$strip>], "kind">;
+declare const newAppSettings: z.ZodObject<{
+  locales: z.ZodOptional<z.ZodArray<z.ZodString>>;
+  routing: z.ZodOptional<z.ZodArray<z.ZodEnum<typeof RoutingProvider>>>;
+  listed: z.ZodOptional<z.ZodBoolean>;
+  analyticsEnabled: z.ZodOptional<z.ZodBoolean>;
+  map: z.ZodOptional<z.ZodObject<{
+    center: z.ZodOptional<z.ZodTuple<[z.ZodNumber, z.ZodNumber], null>>;
+    initialZoom: z.ZodOptional<z.ZodInt>;
+    initialBearing: z.ZodOptional<z.ZodOptional<z.ZodNumber>>;
+    initialPitch: z.ZodOptional<z.ZodOptional<z.ZodNumber>>;
+    display: z.ZodOptional<z.ZodObject<{
+      globe: z.ZodOptional<z.ZodBoolean>;
+      labels: z.ZodOptional<z.ZodBoolean>;
+      staticPois: z.ZodOptional<z.ZodBoolean>;
+      buildings3d: z.ZodOptional<z.ZodBoolean>;
+      terrain3d: z.ZodOptional<z.ZodBoolean>;
+    }, z.core.$strip>>;
+  }, z.core.$strip>>;
+}, z.core.$strip>;
 declare const mapifestMessage: z.ZodObject<{
   messageId: z.ZodString;
   senderId: z.ZodOptional<z.ZodString>;
@@ -6759,6 +6773,7 @@ type TypeOfUtilitySchemas = SchemaModule<typeof utility_schemas_d_exports>;
 export type SchemaTypes = { [K in keyof TypeOfSchemas as Capitalize<K & string>]: z.infer<TypeOfSchemas[K]>; };
 export type Mapplication = SchemaTypes['Mapplication'];
 export type MapplicationWithMeta = SchemaTypes['MapplicationWithMeta'];
+export type NewAppSettings = SchemaTypes['NewAppSettings'];
 export type MapifestMessage = SchemaTypes['MapifestMessage'];
 export type MapplicationInput = z.input<typeof mapplication>;
 export type UtilitySchemaTypes = { [K in keyof TypeOfUtilitySchemas as Capitalize<K & string>]: z.infer<TypeOfUtilitySchemas[K]>; };

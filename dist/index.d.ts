@@ -3,7 +3,7 @@
  * rather than throw, and write the values the document's types ask for with the enums here, such as
  * `PlaceKind.POINT` for a place's `kind`.
  */
-import { AnalyticsEventApplication, ApiTokenScope, InstallAnswer, MapifestMessage, MapifestMessageKind, Mapplication, MapplicationInput, MapplicationWithMeta, MediaKind, MigrationOutcome, OfflineLevel, PlaceKind, PlaceShapeKind, ReceiverKind, RoutePointKind, RoutingMode, RoutingProvider, SchemaTypes, StrokeStyle, StyleCategory, TimeTableEntryKind, UtilitySchemaTypes, Weekday } from "./shared.js";
+import { AnalyticsEventApplication, ApiTokenScope, InstallAnswer, MapifestMessage, MapifestMessageKind, Mapplication, MapplicationInput, MapplicationWithMeta, MediaKind, MigrationOutcome, NewAppSettings, OfflineLevel, PlaceKind, PlaceShapeKind, ReceiverKind, RoutePointKind, RoutingMode, RoutingProvider, SchemaTypes, StrokeStyle, StyleCategory, TimeTableEntryKind, UtilitySchemaTypes, Weekday } from "./shared.js";
 /**
  * What every answer carries, a success or a failure: the HTTP status, its text, and the address that answered.
  *
@@ -317,7 +317,7 @@ type MapplicationRecord = {
    * until a publish or an export with `force: true` clears it.
    */
   publishInProgress: boolean;
-  /** Why the last publish failed, in words for a person. Cleared when a publish starts. */
+  /** Why the last publish failed, in words for a person. Cleared when a publish starts, and by an unpublish. */
   publishError?: string;
   slug?: string;
   showcase?: {
@@ -428,9 +428,12 @@ type MapplicationResponse = {
 type GetMapplicationResponse = MapplicationResponse;
 /**
  * What a save answers: what `getMapplication` does, with the `updated` the save gave it, for your next save to send
- * as `expectedUpdated`.
+ * as `expectedUpdated`. `missingUploads` is there only when files are gone: the addresses, as the document has them, of
+ * uploads that no save had named within a day. The rest is saved, so upload those files again and save.
  */
-type SaveMapplicationResponse = MapplicationResponse;
+type SaveMapplicationResponse = MapplicationResponse & {
+  missingUploads?: string[];
+};
 /**
  * What opening a mapplication for editing did to a document stored at an older schema version, by `kind`
  * (`MigrationOutcome`): `MIGRATED` from `from`, the version it's stored at, or `REFUSED`, with a `reason` that
@@ -477,10 +480,18 @@ type MapplicationSummaryResponse = {
 } & Omit<MapplicationRecord, 'showcase'>;
 type ListMapplicationsResponse = MapplicationSummaryResponse[];
 /**
- * What `cloneMapplication` answers, as a save does: the new mapplication, which is yours, with an `id` of its own,
- * not the original's.
+ * What `cloneMapplication` takes: the copy's `name`, and what it's to start with. Each of the others is a document's
+ * field or one of the {@link MapplicationSettings}, under the same name, and one you leave out, inside `map` and its
+ * `display` too, stays as the copy would have had it.
  */
-type CloneMapplicationResponse = SaveMapplicationResponse;
+type CloneMapplicationOptions = {
+  name?: string;
+} & NewAppSettings;
+/**
+ * What `cloneMapplication` answers, as `getMapplication` does: the new mapplication, which is yours, with an `id` of
+ * its own, not the original's.
+ */
+type CloneMapplicationResponse = MapplicationResponse;
 type DeleteMapplicationResponse = {
   success: boolean;
   deletedCount: number;
@@ -546,7 +557,7 @@ type NewDocument<Shape extends {
 type NewMapplication = { [Key in keyof NewDocument<PublicDocument<MapplicationInput>>]: NewDocument<PublicDocument<MapplicationInput>>[Key]; };
 /**
  * What `newMapplicationId` answers: the id to create a new mapplication with, issued to you alone. A create takes no
- * other, and it's good for at least a day.
+ * other, and it doesn't expire.
  */
 type NewMapplicationIdResponse = {
   id: string;
@@ -730,7 +741,7 @@ declare const createPublicClient: (options: ClientOptions) => {
   /**
    * Take the published mapplication offline: its site is deleted, its address is free at once for anyone to publish
    * at, and its visitor statistics are deleted. The mapplication itself is kept, and publishing it again brings it
-   * back. One that isn't published is refused with 400.
+   * back. One that isn't published is refused with 400, and one being published with 409.
    */
   unpublishMapplication: (id: string) => Promise<ApiResponse<UnpublishMapplicationResponse>>;
   /**
@@ -770,22 +781,22 @@ declare const createPublicClient: (options: ClientOptions) => {
   /**
    * Create a mapplication of yours as a copy of mapplication `id`, with its own copy of every file the original uses,
    * so it keeps working whatever becomes of the original. The copy is never published. `name` is the copy's name;
-   * left out, it's the original's with ` (Clone)` after it.
+   * left out, it's the original's with ` (Clone)` after it. The other options choose what the copy starts with, in
+   * place of what it would: its languages, its directions, the view its map opens with, what the map shows, and
+   * whether it's listed and collects statistics. See {@link CloneMapplicationOptions}.
    *
-   * One of yours, or one whose `adminIds` include you, is copied as last saved, with its settings and its `adminIds`.
-   * One whose owner made you a co-admin, of that mapplication or of all of theirs ({@link listSharedMapplications}),
-   * is copied as last saved too, but starts as a new app would: no co-admins but you, no export address, not listed,
-   * statistics off. Anyone else's must be listed and published, and is copied as published, starting as a new app
-   * would too. No copy keeps the co-admins added on the original's Info tab in admin.
+   * One of yours is copied as last saved, with its settings and its `adminIds`. One you're a co-admin of, whether its
+   * `adminIds` include you or its owner made you one of that mapplication or of all of theirs
+   * ({@link listSharedMapplications}), is copied as last saved too, but starts afresh: no co-admins but you, no
+   * export address, not listed, statistics on. Anyone else's must be listed and published, and is copied as
+   * published, starting afresh too. No copy keeps the co-admins added on the original's Info tab in admin.
    *
    * A copy counts against your plan's daily limits: 429 once today's are used up, and 403 when your plan can't take
    * this copy at all, with more places or routes than it allows in an app or more files than it takes in a day. It's
    * all or nothing: a 503 means nothing was created, and what it counted is given back unless it ran out of time. A
    * 422 means the original can't be copied, because it no longer passes validation or is larger than a copy may be.
    */
-  cloneMapplication: (id: string, options?: {
-    name?: string;
-  }) => Promise<ApiResponse<MapplicationResponse>>;
+  cloneMapplication: (id: string, options?: CloneMapplicationOptions) => Promise<ApiResponse<MapplicationResponse>>;
   /**
    * Create a mapplication of yours from a `name`, a `title` and whatever else you want to set. The defaults fill in
    * the rest, with the language and the time zone of your account: an account without a time zone has to send a
@@ -795,7 +806,7 @@ declare const createPublicClient: (options: ClientOptions) => {
    * with {@link listMapplications} before you try again. To know its id beforehand, take the two steps yourself, with
    * {@link newMapplicationId} and {@link saveMapplication}.
    */
-  createMapplication: (mapplication: NewMapplication) => Promise<ApiResponse<MapplicationResponse>>;
+  createMapplication: (mapplication: NewMapplication) => Promise<ApiResponse<SaveMapplicationResponse>>;
   /**
    * Change a mapplication: open it, hand its document to `change`, and save what `change` answers, which is the whole
    * document as you want it. `change` may be `async`, and what it throws reaches you, with nothing saved.
@@ -804,7 +815,7 @@ declare const createPublicClient: (options: ClientOptions) => {
    * again, and `change` gets the document as it is by then. A document stored at an older schema version is migrated
    * first, and one that can't be migrated is left as it is, with the reason in `error`.
    */
-  updateMapplication: (id: string, change: (mapplication: WireMapplication) => Promise<WireMapplication> | WireMapplication) => Promise<ApiResponse<MapplicationResponse>>;
+  updateMapplication: (id: string, change: (mapplication: WireMapplication) => Promise<WireMapplication> | WireMapplication) => Promise<ApiResponse<SaveMapplicationResponse>>;
   /**
    * Open a mapplication for editing: the answer is its document, with `updated`, which your save sends back as
    * `expectedUpdated`. Opening holds nothing, so anyone with access may have it open at once. A document stored at
@@ -820,8 +831,8 @@ declare const createPublicClient: (options: ClientOptions) => {
    */
   getDefaultMapplication: () => Promise<ApiResponse<DefaultMapplicationResponse>>;
   /**
-   * The id to create a new mapplication with: see {@link saveMapplication}. It's issued to you alone, and good for
-   * at least a day.
+   * The id to create a new mapplication with: see {@link saveMapplication}. It's issued to you alone, and doesn't
+   * expire.
    */
   newMapplicationId: () => Promise<ApiResponse<NewMapplicationIdResponse>>;
   /**
@@ -851,7 +862,7 @@ declare const createPublicClient: (options: ClientOptions) => {
    */
   saveMapplication: (mapplication: unknown, isNew: boolean, { expectedUpdated }?: {
     expectedUpdated?: string;
-  }) => Promise<ApiResponse<MapplicationResponse>>;
+  }) => Promise<ApiResponse<SaveMapplicationResponse>>;
   /**
    * Upload an image of up to about 4.5 MB in one call, which answers once it's processed: fitted into `resizeWidth`
    * × `resizeHeight` pixels, 1920 × 1920 when left out, and converted to WebP, with smaller copies for narrower
@@ -994,4 +1005,4 @@ export declare function createMapifestApi<Scopes extends Scope = Scope>(options:
  * they allow. They change the client's type and nothing else: what a session may do is up to its token.
  */
 export declare function createMapifestApi<Scopes extends Scope = Scope>(options: MapifestApiOptions): MapifestApi<Scopes>;
-export { AnalyticsEventApplication, type ApiFailure, type ApiResponse, type ApiSuccess, ApiTokenScope, type AudioUploadMeta, type AudioUploadOptions, type AudioUploadResponse, type BuildQuotaResponse, type CloneMapplicationResponse, type DefaultMapplicationResponse, type DeleteMapplicationResponse, type ExportMapplicationResponse, type FetchLike, type FlatValidationErrors, type GenerateSpeechBody, type GenerateSpeechResponse, type GetMapplicationResponse, type HandleError, type ImageUploadOptions, type ImageUploadResponse, InstallAnswer, type ListMapplicationsResponse, type LoginResponse, type MapifestApi, type MapifestApiOptions, type MapifestDataApi, type MapifestDataApiOptions, type MapifestMessage, MapifestMessageKind, type MapplicationMigration, type MapplicationRecord, type MapplicationResponse, type MapplicationSummary, type MapplicationSummaryResponse, MediaKind, type MediaSourceResponse, MigrationOutcome, type NewMapplication, type NewMapplicationIdResponse, OfflineLevel, type OpenForEditingResponse, PlaceKind, PlaceShapeKind, type PresignOptions, type PresignedUploadResponse, type PublishMapplicationResponse, ReceiverKind, type ResponseMeta, RoutePointKind, RoutingMode, RoutingProvider, type SaveMapplicationResponse, type StorageStatsResponse, StrokeStyle, StyleCategory, TimeTableEntryKind, type UnpublishMapplicationResponse, type UploadMediaOptions, type UploadStatusResponse, type UploadedMedia, type User, type UserProfileResponse, type ValidateMapplicationResponse, Weekday, type WireMapplication, createMapifestApi as default };
+export { AnalyticsEventApplication, type ApiFailure, type ApiResponse, type ApiSuccess, ApiTokenScope, type AudioUploadMeta, type AudioUploadOptions, type AudioUploadResponse, type BuildQuotaResponse, type CloneMapplicationOptions, type CloneMapplicationResponse, type DefaultMapplicationResponse, type DeleteMapplicationResponse, type ExportMapplicationResponse, type FetchLike, type FlatValidationErrors, type GenerateSpeechBody, type GenerateSpeechResponse, type GetMapplicationResponse, type HandleError, type ImageUploadOptions, type ImageUploadResponse, InstallAnswer, type ListMapplicationsResponse, type LoginResponse, type MapifestApi, type MapifestApiOptions, type MapifestDataApi, type MapifestDataApiOptions, type MapifestMessage, MapifestMessageKind, type MapplicationMigration, type MapplicationRecord, type MapplicationResponse, type MapplicationSummary, type MapplicationSummaryResponse, MediaKind, type MediaSourceResponse, MigrationOutcome, type NewMapplication, type NewMapplicationIdResponse, OfflineLevel, type OpenForEditingResponse, PlaceKind, PlaceShapeKind, type PresignOptions, type PresignedUploadResponse, type PublishMapplicationResponse, ReceiverKind, type ResponseMeta, RoutePointKind, RoutingMode, RoutingProvider, type SaveMapplicationResponse, type StorageStatsResponse, StrokeStyle, StyleCategory, TimeTableEntryKind, type UnpublishMapplicationResponse, type UploadMediaOptions, type UploadStatusResponse, type UploadedMedia, type User, type UserProfileResponse, type ValidateMapplicationResponse, Weekday, type WireMapplication, createMapifestApi as default };

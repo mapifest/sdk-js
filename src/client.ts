@@ -12,6 +12,7 @@ import type {
   AudioUploadOptions,
   AudioUploadResponse,
   BuildQuotaResponse,
+  CloneMapplicationOptions,
   CompletedUpload,
   DefaultMapplicationResponse,
   DeleteMapplicationResponse,
@@ -34,6 +35,7 @@ import type {
   PresignOptions,
   Published,
   PublishMapplicationResponse,
+  SaveMapplicationResponse,
   Scope,
   StorageStatsResponse,
   UnpublishMapplicationResponse,
@@ -366,7 +368,7 @@ export type Answers = {
   exchangeApiToken: LoginResponse
   getMapplication: MapplicationResponse
   openForEditing: OpenForEditingResponse
-  saveMapplication: MapplicationResponse
+  saveMapplication: SaveMapplicationResponse
   cloneMapplication: MapplicationResponse
   validateMapplication: ValidateMapplicationResponse
   getDefaultMapplication: DefaultMapplicationResponse
@@ -787,7 +789,7 @@ export const createClient = <A extends AnswersLike = Answers, Created extends ob
     /**
      * Take the published mapplication offline: its site is deleted, its address is free at once for anyone to publish
      * at, and its visitor statistics are deleted. The mapplication itself is kept, and publishing it again brings it
-     * back. One that isn't published is refused with 400.
+     * back. One that isn't published is refused with 400, and one being published with 409.
      */
     unpublishMapplication: (id: string) =>
       send<UnpublishMapplicationResponse>(route`mapplication/${id}/unpublish`, { method: 'POST' }),
@@ -832,24 +834,23 @@ export const createClient = <A extends AnswersLike = Answers, Created extends ob
     /**
      * Create a mapplication of yours as a copy of mapplication `id`, with its own copy of every file the original uses,
      * so it keeps working whatever becomes of the original. The copy is never published. `name` is the copy's name;
-     * left out, it's the original's with ` (Clone)` after it.
+     * left out, it's the original's with ` (Clone)` after it. The other options choose what the copy starts with, in
+     * place of what it would: its languages, its directions, the view its map opens with, what the map shows, and
+     * whether it's listed and collects statistics. See {@link CloneMapplicationOptions}.
      *
-     * One of yours, or one whose `adminIds` include you, is copied as last saved, with its settings and its `adminIds`.
-     * One whose owner made you a co-admin, of that mapplication or of all of theirs ({@link listSharedMapplications}),
-     * is copied as last saved too, but starts as a new app would: no co-admins but you, no export address, not listed,
-     * statistics off. Anyone else's must be listed and published, and is copied as published, starting as a new app
-     * would too. No copy keeps the co-admins added on the original's Info tab in admin.
+     * One of yours is copied as last saved, with its settings and its `adminIds`. One you're a co-admin of, whether its
+     * `adminIds` include you or its owner made you one of that mapplication or of all of theirs
+     * ({@link listSharedMapplications}), is copied as last saved too, but starts afresh: no co-admins but you, no
+     * export address, not listed, statistics on. Anyone else's must be listed and published, and is copied as
+     * published, starting afresh too. No copy keeps the co-admins added on the original's Info tab in admin.
      *
      * A copy counts against your plan's daily limits: 429 once today's are used up, and 403 when your plan can't take
      * this copy at all, with more places or routes than it allows in an app or more files than it takes in a day. It's
      * all or nothing: a 503 means nothing was created, and what it counted is given back unless it ran out of time. A
      * 422 means the original can't be copied, because it no longer passes validation or is larger than a copy may be.
      */
-    cloneMapplication: (id: string, options: { name?: string } = {}) =>
-      send<A['cloneMapplication']>(route`mapplication/${id}/clone`, {
-        method: 'POST',
-        body: options.name === undefined ? {} : { name: options.name },
-      }),
+    cloneMapplication: (id: string, options: CloneMapplicationOptions = {}) =>
+      send<A['cloneMapplication']>(route`mapplication/${id}/clone`, { method: 'POST', body: options }),
 
     /**
      * Create a mapplication of yours from a `name`, a `title` and whatever else you want to set. The defaults fill in
@@ -886,8 +887,8 @@ export const createClient = <A extends AnswersLike = Answers, Created extends ob
     getDefaultMapplication: () =>
       request<A['getDefaultMapplication']>('mapplication-draft/validate', { method: 'GET' }),
     /**
-     * The id to create a new mapplication with: see {@link saveMapplication}. It's issued to you alone, and good for
-     * at least a day.
+     * The id to create a new mapplication with: see {@link saveMapplication}. It's issued to you alone, and doesn't
+     * expire.
      */
     newMapplicationId,
     /**

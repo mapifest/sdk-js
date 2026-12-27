@@ -594,10 +594,7 @@ var createClient = (options) => {
     awaitExport,
     getStorageStats: (id) => send(route`mapplication/${id}/storage-stats`, { method: "GET" }),
     getBuildQuota: () => request("mapifest-user/build-quota", { method: "GET" }),
-    cloneMapplication: (id, options = {}) => send(route`mapplication/${id}/clone`, {
-      method: "POST",
-      body: options.name === undefined ? {} : { name: options.name }
-    }),
+    cloneMapplication: (id, options = {}) => send(route`mapplication/${id}/clone`, { method: "POST", body: options }),
     createMapplication,
     updateMapplication,
     openForEditing,
