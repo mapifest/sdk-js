@@ -64,6 +64,7 @@ var RoutingMode;
 var RoutingProvider;
 ((RoutingProvider) => {
   RoutingProvider["VALHALLA"] = "VALHALLA";
+  RoutingProvider["NATIVE"] = "NATIVE";
 })(RoutingProvider ||= {});
 var MapifestMessageKind;
 ((MapifestMessageKind) => {

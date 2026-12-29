@@ -53,7 +53,8 @@ export declare enum RoutingMode {
   OTHER = "OTHER"
 }
 export declare enum RoutingProvider {
-  VALHALLA = "VALHALLA"
+  VALHALLA = "VALHALLA",
+  NATIVE = "NATIVE"
 }
 export declare enum MapifestMessageKind {
   MESSAGE = "MESSAGE",
@@ -202,6 +203,10 @@ declare const pointPlace: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -215,6 +220,10 @@ declare const pointPlace: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.AUDIO>;
@@ -233,6 +242,10 @@ declare const pointPlace: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.VIDEO>;
@@ -245,6 +258,10 @@ declare const pointPlace: z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -270,6 +287,10 @@ declare const pointPlace: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.DOCUMENT>;
@@ -282,6 +303,10 @@ declare const pointPlace: z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -296,6 +321,10 @@ declare const pointPlace: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.MODEL>;
@@ -308,6 +337,10 @@ declare const pointPlace: z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -352,6 +385,10 @@ declare const areaPlace: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -365,6 +402,10 @@ declare const areaPlace: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.AUDIO>;
@@ -383,6 +424,10 @@ declare const areaPlace: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.VIDEO>;
@@ -395,6 +440,10 @@ declare const areaPlace: z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -420,6 +469,10 @@ declare const areaPlace: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.DOCUMENT>;
@@ -432,6 +485,10 @@ declare const areaPlace: z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -446,6 +503,10 @@ declare const areaPlace: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.MODEL>;
@@ -458,6 +519,10 @@ declare const areaPlace: z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -606,6 +671,10 @@ declare const place: z.ZodDiscriminatedUnion<[z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -619,6 +688,10 @@ declare const place: z.ZodDiscriminatedUnion<[z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.AUDIO>;
@@ -637,6 +710,10 @@ declare const place: z.ZodDiscriminatedUnion<[z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.VIDEO>;
@@ -649,6 +726,10 @@ declare const place: z.ZodDiscriminatedUnion<[z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -674,6 +755,10 @@ declare const place: z.ZodDiscriminatedUnion<[z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.DOCUMENT>;
@@ -686,6 +771,10 @@ declare const place: z.ZodDiscriminatedUnion<[z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -700,6 +789,10 @@ declare const place: z.ZodDiscriminatedUnion<[z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.MODEL>;
@@ -712,6 +805,10 @@ declare const place: z.ZodDiscriminatedUnion<[z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -755,6 +852,10 @@ declare const place: z.ZodDiscriminatedUnion<[z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -768,6 +869,10 @@ declare const place: z.ZodDiscriminatedUnion<[z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.AUDIO>;
@@ -786,6 +891,10 @@ declare const place: z.ZodDiscriminatedUnion<[z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.VIDEO>;
@@ -798,6 +907,10 @@ declare const place: z.ZodDiscriminatedUnion<[z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -823,6 +936,10 @@ declare const place: z.ZodDiscriminatedUnion<[z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.DOCUMENT>;
@@ -835,6 +952,10 @@ declare const place: z.ZodDiscriminatedUnion<[z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -849,6 +970,10 @@ declare const place: z.ZodDiscriminatedUnion<[z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.MODEL>;
@@ -861,6 +986,10 @@ declare const place: z.ZodDiscriminatedUnion<[z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -967,6 +1096,10 @@ declare const routeCard: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -980,6 +1113,10 @@ declare const routeCard: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.AUDIO>;
@@ -998,6 +1135,10 @@ declare const routeCard: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.VIDEO>;
@@ -1010,6 +1151,10 @@ declare const routeCard: z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -1035,6 +1180,10 @@ declare const routeCard: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.DOCUMENT>;
@@ -1047,6 +1196,10 @@ declare const routeCard: z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -1061,6 +1214,10 @@ declare const routeCard: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.MODEL>;
@@ -1073,6 +1230,10 @@ declare const routeCard: z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -1146,6 +1307,10 @@ declare const authoredRoute: z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -1159,6 +1324,10 @@ declare const authoredRoute: z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.AUDIO>;
@@ -1177,6 +1346,10 @@ declare const authoredRoute: z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.VIDEO>;
@@ -1189,6 +1362,10 @@ declare const authoredRoute: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -1214,6 +1391,10 @@ declare const authoredRoute: z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.DOCUMENT>;
@@ -1226,6 +1407,10 @@ declare const authoredRoute: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -1240,6 +1425,10 @@ declare const authoredRoute: z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.MODEL>;
@@ -1252,6 +1441,10 @@ declare const authoredRoute: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -1361,6 +1554,10 @@ declare const mapplicationMap: z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -1374,6 +1571,10 @@ declare const mapplicationMap: z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.AUDIO>;
@@ -1392,6 +1593,10 @@ declare const mapplicationMap: z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.VIDEO>;
@@ -1404,6 +1609,10 @@ declare const mapplicationMap: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -1429,6 +1638,10 @@ declare const mapplicationMap: z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.DOCUMENT>;
@@ -1441,6 +1654,10 @@ declare const mapplicationMap: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -1455,6 +1672,10 @@ declare const mapplicationMap: z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.MODEL>;
@@ -1467,6 +1688,10 @@ declare const mapplicationMap: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -1510,6 +1735,10 @@ declare const mapplicationMap: z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -1523,6 +1752,10 @@ declare const mapplicationMap: z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.AUDIO>;
@@ -1541,6 +1774,10 @@ declare const mapplicationMap: z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.VIDEO>;
@@ -1553,6 +1790,10 @@ declare const mapplicationMap: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -1578,6 +1819,10 @@ declare const mapplicationMap: z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.DOCUMENT>;
@@ -1590,6 +1835,10 @@ declare const mapplicationMap: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -1604,6 +1853,10 @@ declare const mapplicationMap: z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.MODEL>;
@@ -1616,6 +1869,10 @@ declare const mapplicationMap: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -1733,6 +1990,10 @@ declare const mapplicationMap: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -1746,6 +2007,10 @@ declare const mapplicationMap: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.AUDIO>;
@@ -1764,6 +2029,10 @@ declare const mapplicationMap: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.VIDEO>;
@@ -1776,6 +2045,10 @@ declare const mapplicationMap: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -1801,6 +2074,10 @@ declare const mapplicationMap: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.DOCUMENT>;
@@ -1813,6 +2090,10 @@ declare const mapplicationMap: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -1827,6 +2108,10 @@ declare const mapplicationMap: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.MODEL>;
@@ -1839,6 +2124,10 @@ declare const mapplicationMap: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -1895,6 +2184,11 @@ declare const mapplicationMap: z.ZodObject<{
   initialBearing: z.ZodOptional<z.ZodNumber>;
   initialPitch: z.ZodOptional<z.ZodNumber>;
   terrainExaggeration: z.ZodOptional<z.ZodNumber>;
+  clustering: z.ZodOptional<z.ZodUnion<readonly [z.ZodLiteral<false>, z.ZodObject<{
+    radius: z.ZodOptional<z.ZodInt>;
+    maxZoom: z.ZodOptional<z.ZodInt>;
+    minPoints: z.ZodOptional<z.ZodInt>;
+  }, z.core.$strip>]>>;
   tiles: z.ZodOptional<z.ZodArray<z.ZodTuple<[z.ZodInt, z.ZodInt, z.ZodInt, z.ZodInt, z.ZodInt], null>>>;
   restrictToBounds: z.ZodOptional<z.ZodBoolean>;
   showBounds: z.ZodOptional<z.ZodBoolean>;
@@ -2020,6 +2314,10 @@ declare const mapplication: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -2033,6 +2331,10 @@ declare const mapplication: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.AUDIO>;
@@ -2051,6 +2353,10 @@ declare const mapplication: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.VIDEO>;
@@ -2063,6 +2369,10 @@ declare const mapplication: z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -2088,6 +2398,10 @@ declare const mapplication: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.DOCUMENT>;
@@ -2100,6 +2414,10 @@ declare const mapplication: z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -2114,6 +2432,10 @@ declare const mapplication: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.MODEL>;
@@ -2126,6 +2448,10 @@ declare const mapplication: z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -2203,6 +2529,7 @@ declare const mapplication: z.ZodObject<{
     analytics: z.ZodArray<z.ZodEnum<typeof AnalyticsEventApplication>>;
   }, z.core.$strip>;
   showDescriptionOnStart: z.ZodDefault<z.ZodBoolean>;
+  showMediaAttribution: z.ZodOptional<z.ZodBoolean>;
   offlinePolicy: z.ZodOptional<z.ZodObject<{
     image: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     audio: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
@@ -2281,6 +2608,10 @@ declare const mapplication: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -2294,6 +2625,10 @@ declare const mapplication: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.AUDIO>;
@@ -2312,6 +2647,10 @@ declare const mapplication: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.VIDEO>;
@@ -2324,6 +2663,10 @@ declare const mapplication: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -2349,6 +2692,10 @@ declare const mapplication: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.DOCUMENT>;
@@ -2361,6 +2708,10 @@ declare const mapplication: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -2375,6 +2726,10 @@ declare const mapplication: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.MODEL>;
@@ -2387,6 +2742,10 @@ declare const mapplication: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -2430,6 +2789,10 @@ declare const mapplication: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -2443,6 +2806,10 @@ declare const mapplication: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.AUDIO>;
@@ -2461,6 +2828,10 @@ declare const mapplication: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.VIDEO>;
@@ -2473,6 +2844,10 @@ declare const mapplication: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -2498,6 +2873,10 @@ declare const mapplication: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.DOCUMENT>;
@@ -2510,6 +2889,10 @@ declare const mapplication: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -2524,6 +2907,10 @@ declare const mapplication: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.MODEL>;
@@ -2536,6 +2923,10 @@ declare const mapplication: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -2653,6 +3044,10 @@ declare const mapplication: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -2666,6 +3061,10 @@ declare const mapplication: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.AUDIO>;
@@ -2684,6 +3083,10 @@ declare const mapplication: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.VIDEO>;
@@ -2696,6 +3099,10 @@ declare const mapplication: z.ZodObject<{
             }, z.core.$strip>>;
             title: z.ZodOptional<z.ZodString>;
             alt: z.ZodOptional<z.ZodString>;
+            attribution: z.ZodOptional<z.ZodObject<{
+              title: z.ZodString;
+              url: z.ZodOptional<z.ZodURL>;
+            }, z.core.$strip>>;
             loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
             sourceHash: z.ZodOptional<z.ZodString>;
             kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -2721,6 +3128,10 @@ declare const mapplication: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.DOCUMENT>;
@@ -2733,6 +3144,10 @@ declare const mapplication: z.ZodObject<{
             }, z.core.$strip>>;
             title: z.ZodOptional<z.ZodString>;
             alt: z.ZodOptional<z.ZodString>;
+            attribution: z.ZodOptional<z.ZodObject<{
+              title: z.ZodString;
+              url: z.ZodOptional<z.ZodURL>;
+            }, z.core.$strip>>;
             loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
             sourceHash: z.ZodOptional<z.ZodString>;
             kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -2747,6 +3162,10 @@ declare const mapplication: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.MODEL>;
@@ -2759,6 +3178,10 @@ declare const mapplication: z.ZodObject<{
             }, z.core.$strip>>;
             title: z.ZodOptional<z.ZodString>;
             alt: z.ZodOptional<z.ZodString>;
+            attribution: z.ZodOptional<z.ZodObject<{
+              title: z.ZodString;
+              url: z.ZodOptional<z.ZodURL>;
+            }, z.core.$strip>>;
             loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
             sourceHash: z.ZodOptional<z.ZodString>;
             kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -2815,6 +3238,11 @@ declare const mapplication: z.ZodObject<{
     initialBearing: z.ZodOptional<z.ZodNumber>;
     initialPitch: z.ZodOptional<z.ZodNumber>;
     terrainExaggeration: z.ZodOptional<z.ZodNumber>;
+    clustering: z.ZodOptional<z.ZodUnion<readonly [z.ZodLiteral<false>, z.ZodObject<{
+      radius: z.ZodOptional<z.ZodInt>;
+      maxZoom: z.ZodOptional<z.ZodInt>;
+      minPoints: z.ZodOptional<z.ZodInt>;
+    }, z.core.$strip>]>>;
     tiles: z.ZodOptional<z.ZodArray<z.ZodTuple<[z.ZodInt, z.ZodInt, z.ZodInt, z.ZodInt, z.ZodInt], null>>>;
     restrictToBounds: z.ZodOptional<z.ZodBoolean>;
     showBounds: z.ZodOptional<z.ZodBoolean>;
@@ -2941,6 +3369,10 @@ declare const mapplicationWithMeta: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -2954,6 +3386,10 @@ declare const mapplicationWithMeta: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.AUDIO>;
@@ -2972,6 +3408,10 @@ declare const mapplicationWithMeta: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.VIDEO>;
@@ -2984,6 +3424,10 @@ declare const mapplicationWithMeta: z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -3009,6 +3453,10 @@ declare const mapplicationWithMeta: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.DOCUMENT>;
@@ -3021,6 +3469,10 @@ declare const mapplicationWithMeta: z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -3035,6 +3487,10 @@ declare const mapplicationWithMeta: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.MODEL>;
@@ -3047,6 +3503,10 @@ declare const mapplicationWithMeta: z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -3124,6 +3584,7 @@ declare const mapplicationWithMeta: z.ZodObject<{
     analytics: z.ZodArray<z.ZodEnum<typeof AnalyticsEventApplication>>;
   }, z.core.$strip>;
   showDescriptionOnStart: z.ZodDefault<z.ZodBoolean>;
+  showMediaAttribution: z.ZodOptional<z.ZodBoolean>;
   offlinePolicy: z.ZodOptional<z.ZodObject<{
     image: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     audio: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
@@ -3202,6 +3663,10 @@ declare const mapplicationWithMeta: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -3215,6 +3680,10 @@ declare const mapplicationWithMeta: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.AUDIO>;
@@ -3233,6 +3702,10 @@ declare const mapplicationWithMeta: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.VIDEO>;
@@ -3245,6 +3718,10 @@ declare const mapplicationWithMeta: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -3270,6 +3747,10 @@ declare const mapplicationWithMeta: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.DOCUMENT>;
@@ -3282,6 +3763,10 @@ declare const mapplicationWithMeta: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -3296,6 +3781,10 @@ declare const mapplicationWithMeta: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.MODEL>;
@@ -3308,6 +3797,10 @@ declare const mapplicationWithMeta: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -3351,6 +3844,10 @@ declare const mapplicationWithMeta: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -3364,6 +3861,10 @@ declare const mapplicationWithMeta: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.AUDIO>;
@@ -3382,6 +3883,10 @@ declare const mapplicationWithMeta: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.VIDEO>;
@@ -3394,6 +3899,10 @@ declare const mapplicationWithMeta: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -3419,6 +3928,10 @@ declare const mapplicationWithMeta: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.DOCUMENT>;
@@ -3431,6 +3944,10 @@ declare const mapplicationWithMeta: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -3445,6 +3962,10 @@ declare const mapplicationWithMeta: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.MODEL>;
@@ -3457,6 +3978,10 @@ declare const mapplicationWithMeta: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -3574,6 +4099,10 @@ declare const mapplicationWithMeta: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -3587,6 +4116,10 @@ declare const mapplicationWithMeta: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.AUDIO>;
@@ -3605,6 +4138,10 @@ declare const mapplicationWithMeta: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.VIDEO>;
@@ -3617,6 +4154,10 @@ declare const mapplicationWithMeta: z.ZodObject<{
             }, z.core.$strip>>;
             title: z.ZodOptional<z.ZodString>;
             alt: z.ZodOptional<z.ZodString>;
+            attribution: z.ZodOptional<z.ZodObject<{
+              title: z.ZodString;
+              url: z.ZodOptional<z.ZodURL>;
+            }, z.core.$strip>>;
             loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
             sourceHash: z.ZodOptional<z.ZodString>;
             kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -3642,6 +4183,10 @@ declare const mapplicationWithMeta: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.DOCUMENT>;
@@ -3654,6 +4199,10 @@ declare const mapplicationWithMeta: z.ZodObject<{
             }, z.core.$strip>>;
             title: z.ZodOptional<z.ZodString>;
             alt: z.ZodOptional<z.ZodString>;
+            attribution: z.ZodOptional<z.ZodObject<{
+              title: z.ZodString;
+              url: z.ZodOptional<z.ZodURL>;
+            }, z.core.$strip>>;
             loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
             sourceHash: z.ZodOptional<z.ZodString>;
             kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -3668,6 +4217,10 @@ declare const mapplicationWithMeta: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.MODEL>;
@@ -3680,6 +4233,10 @@ declare const mapplicationWithMeta: z.ZodObject<{
             }, z.core.$strip>>;
             title: z.ZodOptional<z.ZodString>;
             alt: z.ZodOptional<z.ZodString>;
+            attribution: z.ZodOptional<z.ZodObject<{
+              title: z.ZodString;
+              url: z.ZodOptional<z.ZodURL>;
+            }, z.core.$strip>>;
             loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
             sourceHash: z.ZodOptional<z.ZodString>;
             kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -3736,6 +4293,11 @@ declare const mapplicationWithMeta: z.ZodObject<{
     initialBearing: z.ZodOptional<z.ZodNumber>;
     initialPitch: z.ZodOptional<z.ZodNumber>;
     terrainExaggeration: z.ZodOptional<z.ZodNumber>;
+    clustering: z.ZodOptional<z.ZodUnion<readonly [z.ZodLiteral<false>, z.ZodObject<{
+      radius: z.ZodOptional<z.ZodInt>;
+      maxZoom: z.ZodOptional<z.ZodInt>;
+      minPoints: z.ZodOptional<z.ZodInt>;
+    }, z.core.$strip>]>>;
     tiles: z.ZodOptional<z.ZodArray<z.ZodTuple<[z.ZodInt, z.ZodInt, z.ZodInt, z.ZodInt, z.ZodInt], null>>>;
     restrictToBounds: z.ZodOptional<z.ZodBoolean>;
     showBounds: z.ZodOptional<z.ZodBoolean>;
@@ -3878,6 +4440,10 @@ declare const mapplicationForBuild: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -3891,6 +4457,10 @@ declare const mapplicationForBuild: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.AUDIO>;
@@ -3909,6 +4479,10 @@ declare const mapplicationForBuild: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.VIDEO>;
@@ -3921,6 +4495,10 @@ declare const mapplicationForBuild: z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -3946,6 +4524,10 @@ declare const mapplicationForBuild: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.DOCUMENT>;
@@ -3958,6 +4540,10 @@ declare const mapplicationForBuild: z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -3972,6 +4558,10 @@ declare const mapplicationForBuild: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.MODEL>;
@@ -3984,6 +4574,10 @@ declare const mapplicationForBuild: z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -4061,6 +4655,7 @@ declare const mapplicationForBuild: z.ZodObject<{
     analytics: z.ZodArray<z.ZodEnum<typeof AnalyticsEventApplication>>;
   }, z.core.$strip>;
   showDescriptionOnStart: z.ZodDefault<z.ZodBoolean>;
+  showMediaAttribution: z.ZodOptional<z.ZodBoolean>;
   offlinePolicy: z.ZodOptional<z.ZodObject<{
     image: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     audio: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
@@ -4139,6 +4734,10 @@ declare const mapplicationForBuild: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -4152,6 +4751,10 @@ declare const mapplicationForBuild: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.AUDIO>;
@@ -4170,6 +4773,10 @@ declare const mapplicationForBuild: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.VIDEO>;
@@ -4182,6 +4789,10 @@ declare const mapplicationForBuild: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -4207,6 +4818,10 @@ declare const mapplicationForBuild: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.DOCUMENT>;
@@ -4219,6 +4834,10 @@ declare const mapplicationForBuild: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -4233,6 +4852,10 @@ declare const mapplicationForBuild: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.MODEL>;
@@ -4245,6 +4868,10 @@ declare const mapplicationForBuild: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -4288,6 +4915,10 @@ declare const mapplicationForBuild: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -4301,6 +4932,10 @@ declare const mapplicationForBuild: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.AUDIO>;
@@ -4319,6 +4954,10 @@ declare const mapplicationForBuild: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.VIDEO>;
@@ -4331,6 +4970,10 @@ declare const mapplicationForBuild: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -4356,6 +4999,10 @@ declare const mapplicationForBuild: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.DOCUMENT>;
@@ -4368,6 +5015,10 @@ declare const mapplicationForBuild: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -4382,6 +5033,10 @@ declare const mapplicationForBuild: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.MODEL>;
@@ -4394,6 +5049,10 @@ declare const mapplicationForBuild: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -4511,6 +5170,10 @@ declare const mapplicationForBuild: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -4524,6 +5187,10 @@ declare const mapplicationForBuild: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.AUDIO>;
@@ -4542,6 +5209,10 @@ declare const mapplicationForBuild: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.VIDEO>;
@@ -4554,6 +5225,10 @@ declare const mapplicationForBuild: z.ZodObject<{
             }, z.core.$strip>>;
             title: z.ZodOptional<z.ZodString>;
             alt: z.ZodOptional<z.ZodString>;
+            attribution: z.ZodOptional<z.ZodObject<{
+              title: z.ZodString;
+              url: z.ZodOptional<z.ZodURL>;
+            }, z.core.$strip>>;
             loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
             sourceHash: z.ZodOptional<z.ZodString>;
             kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -4579,6 +5254,10 @@ declare const mapplicationForBuild: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.DOCUMENT>;
@@ -4591,6 +5270,10 @@ declare const mapplicationForBuild: z.ZodObject<{
             }, z.core.$strip>>;
             title: z.ZodOptional<z.ZodString>;
             alt: z.ZodOptional<z.ZodString>;
+            attribution: z.ZodOptional<z.ZodObject<{
+              title: z.ZodString;
+              url: z.ZodOptional<z.ZodURL>;
+            }, z.core.$strip>>;
             loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
             sourceHash: z.ZodOptional<z.ZodString>;
             kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -4605,6 +5288,10 @@ declare const mapplicationForBuild: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.MODEL>;
@@ -4617,6 +5304,10 @@ declare const mapplicationForBuild: z.ZodObject<{
             }, z.core.$strip>>;
             title: z.ZodOptional<z.ZodString>;
             alt: z.ZodOptional<z.ZodString>;
+            attribution: z.ZodOptional<z.ZodObject<{
+              title: z.ZodString;
+              url: z.ZodOptional<z.ZodURL>;
+            }, z.core.$strip>>;
             loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
             sourceHash: z.ZodOptional<z.ZodString>;
             kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -4673,6 +5364,11 @@ declare const mapplicationForBuild: z.ZodObject<{
     initialBearing: z.ZodOptional<z.ZodNumber>;
     initialPitch: z.ZodOptional<z.ZodNumber>;
     terrainExaggeration: z.ZodOptional<z.ZodNumber>;
+    clustering: z.ZodOptional<z.ZodUnion<readonly [z.ZodLiteral<false>, z.ZodObject<{
+      radius: z.ZodOptional<z.ZodInt>;
+      maxZoom: z.ZodOptional<z.ZodInt>;
+      minPoints: z.ZodOptional<z.ZodInt>;
+    }, z.core.$strip>]>>;
     tiles: z.ZodOptional<z.ZodArray<z.ZodTuple<[z.ZodInt, z.ZodInt, z.ZodInt, z.ZodInt, z.ZodInt], null>>>;
     restrictToBounds: z.ZodOptional<z.ZodBoolean>;
     showBounds: z.ZodOptional<z.ZodBoolean>;
@@ -4813,6 +5509,10 @@ declare const publishedMapplication: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -4826,6 +5526,10 @@ declare const publishedMapplication: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.AUDIO>;
@@ -4844,6 +5548,10 @@ declare const publishedMapplication: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.VIDEO>;
@@ -4856,6 +5564,10 @@ declare const publishedMapplication: z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -4881,6 +5593,10 @@ declare const publishedMapplication: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.DOCUMENT>;
@@ -4893,6 +5609,10 @@ declare const publishedMapplication: z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -4907,6 +5627,10 @@ declare const publishedMapplication: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.MODEL>;
@@ -4919,6 +5643,10 @@ declare const publishedMapplication: z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -4962,6 +5690,7 @@ declare const publishedMapplication: z.ZodObject<{
   endTime: z.ZodOptional<z.ZodISODateTime>;
   routing: z.ZodArray<z.ZodEnum<typeof RoutingProvider>>;
   showDescriptionOnStart: z.ZodDefault<z.ZodBoolean>;
+  showMediaAttribution: z.ZodOptional<z.ZodBoolean>;
   offlinePolicy: z.ZodOptional<z.ZodObject<{
     image: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     audio: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
@@ -5093,6 +5822,10 @@ declare const publishedMapplication: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -5106,6 +5839,10 @@ declare const publishedMapplication: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.AUDIO>;
@@ -5124,6 +5861,10 @@ declare const publishedMapplication: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.VIDEO>;
@@ -5136,6 +5877,10 @@ declare const publishedMapplication: z.ZodObject<{
             }, z.core.$strip>>;
             title: z.ZodOptional<z.ZodString>;
             alt: z.ZodOptional<z.ZodString>;
+            attribution: z.ZodOptional<z.ZodObject<{
+              title: z.ZodString;
+              url: z.ZodOptional<z.ZodURL>;
+            }, z.core.$strip>>;
             loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
             sourceHash: z.ZodOptional<z.ZodString>;
             kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -5161,6 +5906,10 @@ declare const publishedMapplication: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.DOCUMENT>;
@@ -5173,6 +5922,10 @@ declare const publishedMapplication: z.ZodObject<{
             }, z.core.$strip>>;
             title: z.ZodOptional<z.ZodString>;
             alt: z.ZodOptional<z.ZodString>;
+            attribution: z.ZodOptional<z.ZodObject<{
+              title: z.ZodString;
+              url: z.ZodOptional<z.ZodURL>;
+            }, z.core.$strip>>;
             loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
             sourceHash: z.ZodOptional<z.ZodString>;
             kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -5187,6 +5940,10 @@ declare const publishedMapplication: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.MODEL>;
@@ -5199,6 +5956,10 @@ declare const publishedMapplication: z.ZodObject<{
             }, z.core.$strip>>;
             title: z.ZodOptional<z.ZodString>;
             alt: z.ZodOptional<z.ZodString>;
+            attribution: z.ZodOptional<z.ZodObject<{
+              title: z.ZodString;
+              url: z.ZodOptional<z.ZodURL>;
+            }, z.core.$strip>>;
             loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
             sourceHash: z.ZodOptional<z.ZodString>;
             kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -5255,6 +6016,11 @@ declare const publishedMapplication: z.ZodObject<{
     initialBearing: z.ZodOptional<z.ZodNumber>;
     initialPitch: z.ZodOptional<z.ZodNumber>;
     terrainExaggeration: z.ZodOptional<z.ZodNumber>;
+    clustering: z.ZodOptional<z.ZodUnion<readonly [z.ZodLiteral<false>, z.ZodObject<{
+      radius: z.ZodOptional<z.ZodInt>;
+      maxZoom: z.ZodOptional<z.ZodInt>;
+      minPoints: z.ZodOptional<z.ZodInt>;
+    }, z.core.$strip>]>>;
     tiles: z.ZodOptional<z.ZodArray<z.ZodTuple<[z.ZodInt, z.ZodInt, z.ZodInt, z.ZodInt, z.ZodInt], null>>>;
     restrictToBounds: z.ZodOptional<z.ZodBoolean>;
     showBounds: z.ZodOptional<z.ZodBoolean>;
@@ -5317,6 +6083,10 @@ declare const publishedMapplication: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -5330,6 +6100,10 @@ declare const publishedMapplication: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.AUDIO>;
@@ -5348,6 +6122,10 @@ declare const publishedMapplication: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.VIDEO>;
@@ -5360,6 +6138,10 @@ declare const publishedMapplication: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -5385,6 +6167,10 @@ declare const publishedMapplication: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.DOCUMENT>;
@@ -5397,6 +6183,10 @@ declare const publishedMapplication: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -5411,6 +6201,10 @@ declare const publishedMapplication: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.MODEL>;
@@ -5423,6 +6217,10 @@ declare const publishedMapplication: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -5467,6 +6265,10 @@ declare const publishedMapplication: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -5480,6 +6282,10 @@ declare const publishedMapplication: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.AUDIO>;
@@ -5498,6 +6304,10 @@ declare const publishedMapplication: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.VIDEO>;
@@ -5510,6 +6320,10 @@ declare const publishedMapplication: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -5535,6 +6349,10 @@ declare const publishedMapplication: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.DOCUMENT>;
@@ -5547,6 +6365,10 @@ declare const publishedMapplication: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -5561,6 +6383,10 @@ declare const publishedMapplication: z.ZodObject<{
         }, z.core.$strip>>;
         title: z.ZodOptional<z.ZodString>;
         alt: z.ZodOptional<z.ZodString>;
+        attribution: z.ZodOptional<z.ZodObject<{
+          title: z.ZodString;
+          url: z.ZodOptional<z.ZodURL>;
+        }, z.core.$strip>>;
         loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
         sourceHash: z.ZodOptional<z.ZodString>;
         kind: z.ZodLiteral<MediaKind.MODEL>;
@@ -5573,6 +6399,10 @@ declare const publishedMapplication: z.ZodObject<{
           }, z.core.$strip>>;
           title: z.ZodOptional<z.ZodString>;
           alt: z.ZodOptional<z.ZodString>;
+          attribution: z.ZodOptional<z.ZodObject<{
+            title: z.ZodString;
+            url: z.ZodOptional<z.ZodURL>;
+          }, z.core.$strip>>;
           loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
           sourceHash: z.ZodOptional<z.ZodString>;
           kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -5683,9 +6513,10 @@ declare const sendNotificationInput: z.ZodObject<{
   path: z.ZodOptional<z.ZodString>;
 }, z.core.$strip>;
 declare namespace utility_schemas_d_exports {
-  export { PWA_DISPLAY_MODES, audioMedia, bcp47, bounds, cardId, cardMedia, color, coordinates, datedTimeTableEntry, deliveryStats, documentMedia, ianaTimezone, imageMedia, laxId, lineStyle, linearRing, lngLatBounds, mapDisplay, mapIcon, mapStyle, mapStyles, media, mediaArray, mediaSource, modelMedia, objectWithCard, objectWithCardId, objectWithId, offlineLevel, offlinePolicy, pointPlaceMedia, preloadMapImage, pwaDisplayMode, pwaDisplayOverrideMode, readReceipt, recurringTimeTableEntry, richTextDescription, schemeColor, screenshot, shapeStyle, siteRelativePath, strictId, tile, tileRange, timeOfDay, timeSpan, timeTable, timeTableEntry, trueUrl, videoMedia };
+  export { PWA_DISPLAY_MODES, audioMedia, bcp47, bounds, cardId, cardMedia, color, coordinates, datedTimeTableEntry, deliveryStats, documentMedia, httpUrl, ianaTimezone, imageMedia, laxId, lineStyle, linearRing, lngLatBounds, mapDisplay, mapIcon, mapStyle, mapStyles, media, mediaArray, mediaSource, modelMedia, objectWithCard, objectWithCardId, objectWithId, offlineLevel, offlinePolicy, pointPlaceMedia, preloadMapImage, pwaDisplayMode, pwaDisplayOverrideMode, readReceipt, recurringTimeTableEntry, richTextDescription, schemeColor, screenshot, shapeStyle, siteRelativePath, strictId, tile, tileRange, timeOfDay, timeSpan, timeTable, timeTableEntry, trueUrl, videoMedia };
 }
 declare const trueUrl: z.ZodString;
+declare const httpUrl: z.ZodURL;
 declare const siteRelativePath: z.ZodString;
 declare const mapStyle: z.ZodObject<{
   category: z.ZodEnum<typeof StyleCategory>;
@@ -5735,6 +6566,10 @@ declare const imageMedia: z.ZodObject<{
   }, z.core.$strip>>;
   title: z.ZodOptional<z.ZodString>;
   alt: z.ZodOptional<z.ZodString>;
+  attribution: z.ZodOptional<z.ZodObject<{
+    title: z.ZodString;
+    url: z.ZodOptional<z.ZodURL>;
+  }, z.core.$strip>>;
   loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
   sourceHash: z.ZodOptional<z.ZodString>;
   kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -5749,6 +6584,10 @@ declare const audioMedia: z.ZodObject<{
   }, z.core.$strip>>;
   title: z.ZodOptional<z.ZodString>;
   alt: z.ZodOptional<z.ZodString>;
+  attribution: z.ZodOptional<z.ZodObject<{
+    title: z.ZodString;
+    url: z.ZodOptional<z.ZodURL>;
+  }, z.core.$strip>>;
   loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
   sourceHash: z.ZodOptional<z.ZodString>;
   kind: z.ZodLiteral<MediaKind.AUDIO>;
@@ -5768,6 +6607,10 @@ declare const videoMedia: z.ZodObject<{
   }, z.core.$strip>>;
   title: z.ZodOptional<z.ZodString>;
   alt: z.ZodOptional<z.ZodString>;
+  attribution: z.ZodOptional<z.ZodObject<{
+    title: z.ZodString;
+    url: z.ZodOptional<z.ZodURL>;
+  }, z.core.$strip>>;
   loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
   sourceHash: z.ZodOptional<z.ZodString>;
   kind: z.ZodLiteral<MediaKind.VIDEO>;
@@ -5780,6 +6623,10 @@ declare const videoMedia: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -5806,6 +6653,10 @@ declare const documentMedia: z.ZodObject<{
   }, z.core.$strip>>;
   title: z.ZodOptional<z.ZodString>;
   alt: z.ZodOptional<z.ZodString>;
+  attribution: z.ZodOptional<z.ZodObject<{
+    title: z.ZodString;
+    url: z.ZodOptional<z.ZodURL>;
+  }, z.core.$strip>>;
   loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
   sourceHash: z.ZodOptional<z.ZodString>;
   kind: z.ZodLiteral<MediaKind.DOCUMENT>;
@@ -5818,6 +6669,10 @@ declare const documentMedia: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -5833,6 +6688,10 @@ declare const modelMedia: z.ZodObject<{
   }, z.core.$strip>>;
   title: z.ZodOptional<z.ZodString>;
   alt: z.ZodOptional<z.ZodString>;
+  attribution: z.ZodOptional<z.ZodObject<{
+    title: z.ZodString;
+    url: z.ZodOptional<z.ZodURL>;
+  }, z.core.$strip>>;
   loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
   sourceHash: z.ZodOptional<z.ZodString>;
   kind: z.ZodLiteral<MediaKind.MODEL>;
@@ -5845,6 +6704,10 @@ declare const modelMedia: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -5872,6 +6735,10 @@ declare const media: z.ZodDiscriminatedUnion<[z.ZodObject<{
   }, z.core.$strip>>;
   title: z.ZodOptional<z.ZodString>;
   alt: z.ZodOptional<z.ZodString>;
+  attribution: z.ZodOptional<z.ZodObject<{
+    title: z.ZodString;
+    url: z.ZodOptional<z.ZodURL>;
+  }, z.core.$strip>>;
   loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
   sourceHash: z.ZodOptional<z.ZodString>;
   kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -5885,6 +6752,10 @@ declare const media: z.ZodDiscriminatedUnion<[z.ZodObject<{
   }, z.core.$strip>>;
   title: z.ZodOptional<z.ZodString>;
   alt: z.ZodOptional<z.ZodString>;
+  attribution: z.ZodOptional<z.ZodObject<{
+    title: z.ZodString;
+    url: z.ZodOptional<z.ZodURL>;
+  }, z.core.$strip>>;
   loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
   sourceHash: z.ZodOptional<z.ZodString>;
   kind: z.ZodLiteral<MediaKind.AUDIO>;
@@ -5903,6 +6774,10 @@ declare const media: z.ZodDiscriminatedUnion<[z.ZodObject<{
   }, z.core.$strip>>;
   title: z.ZodOptional<z.ZodString>;
   alt: z.ZodOptional<z.ZodString>;
+  attribution: z.ZodOptional<z.ZodObject<{
+    title: z.ZodString;
+    url: z.ZodOptional<z.ZodURL>;
+  }, z.core.$strip>>;
   loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
   sourceHash: z.ZodOptional<z.ZodString>;
   kind: z.ZodLiteral<MediaKind.VIDEO>;
@@ -5915,6 +6790,10 @@ declare const media: z.ZodDiscriminatedUnion<[z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -5940,6 +6819,10 @@ declare const media: z.ZodDiscriminatedUnion<[z.ZodObject<{
   }, z.core.$strip>>;
   title: z.ZodOptional<z.ZodString>;
   alt: z.ZodOptional<z.ZodString>;
+  attribution: z.ZodOptional<z.ZodObject<{
+    title: z.ZodString;
+    url: z.ZodOptional<z.ZodURL>;
+  }, z.core.$strip>>;
   loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
   sourceHash: z.ZodOptional<z.ZodString>;
   kind: z.ZodLiteral<MediaKind.DOCUMENT>;
@@ -5952,6 +6835,10 @@ declare const media: z.ZodDiscriminatedUnion<[z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -5966,6 +6853,10 @@ declare const media: z.ZodDiscriminatedUnion<[z.ZodObject<{
   }, z.core.$strip>>;
   title: z.ZodOptional<z.ZodString>;
   alt: z.ZodOptional<z.ZodString>;
+  attribution: z.ZodOptional<z.ZodObject<{
+    title: z.ZodString;
+    url: z.ZodOptional<z.ZodURL>;
+  }, z.core.$strip>>;
   loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
   sourceHash: z.ZodOptional<z.ZodString>;
   kind: z.ZodLiteral<MediaKind.MODEL>;
@@ -5978,6 +6869,10 @@ declare const media: z.ZodDiscriminatedUnion<[z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -6005,6 +6900,10 @@ declare const mediaArray: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
   }, z.core.$strip>>;
   title: z.ZodOptional<z.ZodString>;
   alt: z.ZodOptional<z.ZodString>;
+  attribution: z.ZodOptional<z.ZodObject<{
+    title: z.ZodString;
+    url: z.ZodOptional<z.ZodURL>;
+  }, z.core.$strip>>;
   loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
   sourceHash: z.ZodOptional<z.ZodString>;
   kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -6018,6 +6917,10 @@ declare const mediaArray: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
   }, z.core.$strip>>;
   title: z.ZodOptional<z.ZodString>;
   alt: z.ZodOptional<z.ZodString>;
+  attribution: z.ZodOptional<z.ZodObject<{
+    title: z.ZodString;
+    url: z.ZodOptional<z.ZodURL>;
+  }, z.core.$strip>>;
   loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
   sourceHash: z.ZodOptional<z.ZodString>;
   kind: z.ZodLiteral<MediaKind.AUDIO>;
@@ -6036,6 +6939,10 @@ declare const mediaArray: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
   }, z.core.$strip>>;
   title: z.ZodOptional<z.ZodString>;
   alt: z.ZodOptional<z.ZodString>;
+  attribution: z.ZodOptional<z.ZodObject<{
+    title: z.ZodString;
+    url: z.ZodOptional<z.ZodURL>;
+  }, z.core.$strip>>;
   loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
   sourceHash: z.ZodOptional<z.ZodString>;
   kind: z.ZodLiteral<MediaKind.VIDEO>;
@@ -6048,6 +6955,10 @@ declare const mediaArray: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -6073,6 +6984,10 @@ declare const mediaArray: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
   }, z.core.$strip>>;
   title: z.ZodOptional<z.ZodString>;
   alt: z.ZodOptional<z.ZodString>;
+  attribution: z.ZodOptional<z.ZodObject<{
+    title: z.ZodString;
+    url: z.ZodOptional<z.ZodURL>;
+  }, z.core.$strip>>;
   loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
   sourceHash: z.ZodOptional<z.ZodString>;
   kind: z.ZodLiteral<MediaKind.DOCUMENT>;
@@ -6085,6 +7000,10 @@ declare const mediaArray: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -6099,6 +7018,10 @@ declare const mediaArray: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
   }, z.core.$strip>>;
   title: z.ZodOptional<z.ZodString>;
   alt: z.ZodOptional<z.ZodString>;
+  attribution: z.ZodOptional<z.ZodObject<{
+    title: z.ZodString;
+    url: z.ZodOptional<z.ZodURL>;
+  }, z.core.$strip>>;
   loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
   sourceHash: z.ZodOptional<z.ZodString>;
   kind: z.ZodLiteral<MediaKind.MODEL>;
@@ -6111,6 +7034,10 @@ declare const mediaArray: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -6138,6 +7065,10 @@ declare const cardMedia: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
   }, z.core.$strip>>;
   title: z.ZodOptional<z.ZodString>;
   alt: z.ZodOptional<z.ZodString>;
+  attribution: z.ZodOptional<z.ZodObject<{
+    title: z.ZodString;
+    url: z.ZodOptional<z.ZodURL>;
+  }, z.core.$strip>>;
   loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
   sourceHash: z.ZodOptional<z.ZodString>;
   kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -6151,6 +7082,10 @@ declare const cardMedia: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
   }, z.core.$strip>>;
   title: z.ZodOptional<z.ZodString>;
   alt: z.ZodOptional<z.ZodString>;
+  attribution: z.ZodOptional<z.ZodObject<{
+    title: z.ZodString;
+    url: z.ZodOptional<z.ZodURL>;
+  }, z.core.$strip>>;
   loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
   sourceHash: z.ZodOptional<z.ZodString>;
   kind: z.ZodLiteral<MediaKind.AUDIO>;
@@ -6169,6 +7104,10 @@ declare const cardMedia: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
   }, z.core.$strip>>;
   title: z.ZodOptional<z.ZodString>;
   alt: z.ZodOptional<z.ZodString>;
+  attribution: z.ZodOptional<z.ZodObject<{
+    title: z.ZodString;
+    url: z.ZodOptional<z.ZodURL>;
+  }, z.core.$strip>>;
   loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
   sourceHash: z.ZodOptional<z.ZodString>;
   kind: z.ZodLiteral<MediaKind.VIDEO>;
@@ -6181,6 +7120,10 @@ declare const cardMedia: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -6206,6 +7149,10 @@ declare const cardMedia: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
   }, z.core.$strip>>;
   title: z.ZodOptional<z.ZodString>;
   alt: z.ZodOptional<z.ZodString>;
+  attribution: z.ZodOptional<z.ZodObject<{
+    title: z.ZodString;
+    url: z.ZodOptional<z.ZodURL>;
+  }, z.core.$strip>>;
   loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
   sourceHash: z.ZodOptional<z.ZodString>;
   kind: z.ZodLiteral<MediaKind.DOCUMENT>;
@@ -6218,6 +7165,10 @@ declare const cardMedia: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -6232,6 +7183,10 @@ declare const cardMedia: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
   }, z.core.$strip>>;
   title: z.ZodOptional<z.ZodString>;
   alt: z.ZodOptional<z.ZodString>;
+  attribution: z.ZodOptional<z.ZodObject<{
+    title: z.ZodString;
+    url: z.ZodOptional<z.ZodURL>;
+  }, z.core.$strip>>;
   loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
   sourceHash: z.ZodOptional<z.ZodString>;
   kind: z.ZodLiteral<MediaKind.MODEL>;
@@ -6244,6 +7199,10 @@ declare const cardMedia: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -6271,6 +7230,10 @@ declare const pointPlaceMedia: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
   }, z.core.$strip>>;
   title: z.ZodOptional<z.ZodString>;
   alt: z.ZodOptional<z.ZodString>;
+  attribution: z.ZodOptional<z.ZodObject<{
+    title: z.ZodString;
+    url: z.ZodOptional<z.ZodURL>;
+  }, z.core.$strip>>;
   loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
   sourceHash: z.ZodOptional<z.ZodString>;
   kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -6284,6 +7247,10 @@ declare const pointPlaceMedia: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
   }, z.core.$strip>>;
   title: z.ZodOptional<z.ZodString>;
   alt: z.ZodOptional<z.ZodString>;
+  attribution: z.ZodOptional<z.ZodObject<{
+    title: z.ZodString;
+    url: z.ZodOptional<z.ZodURL>;
+  }, z.core.$strip>>;
   loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
   sourceHash: z.ZodOptional<z.ZodString>;
   kind: z.ZodLiteral<MediaKind.AUDIO>;
@@ -6302,6 +7269,10 @@ declare const pointPlaceMedia: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
   }, z.core.$strip>>;
   title: z.ZodOptional<z.ZodString>;
   alt: z.ZodOptional<z.ZodString>;
+  attribution: z.ZodOptional<z.ZodObject<{
+    title: z.ZodString;
+    url: z.ZodOptional<z.ZodURL>;
+  }, z.core.$strip>>;
   loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
   sourceHash: z.ZodOptional<z.ZodString>;
   kind: z.ZodLiteral<MediaKind.VIDEO>;
@@ -6314,6 +7285,10 @@ declare const pointPlaceMedia: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -6339,6 +7314,10 @@ declare const pointPlaceMedia: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
   }, z.core.$strip>>;
   title: z.ZodOptional<z.ZodString>;
   alt: z.ZodOptional<z.ZodString>;
+  attribution: z.ZodOptional<z.ZodObject<{
+    title: z.ZodString;
+    url: z.ZodOptional<z.ZodURL>;
+  }, z.core.$strip>>;
   loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
   sourceHash: z.ZodOptional<z.ZodString>;
   kind: z.ZodLiteral<MediaKind.DOCUMENT>;
@@ -6351,6 +7330,10 @@ declare const pointPlaceMedia: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -6365,6 +7348,10 @@ declare const pointPlaceMedia: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
   }, z.core.$strip>>;
   title: z.ZodOptional<z.ZodString>;
   alt: z.ZodOptional<z.ZodString>;
+  attribution: z.ZodOptional<z.ZodObject<{
+    title: z.ZodString;
+    url: z.ZodOptional<z.ZodURL>;
+  }, z.core.$strip>>;
   loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
   sourceHash: z.ZodOptional<z.ZodString>;
   kind: z.ZodLiteral<MediaKind.MODEL>;
@@ -6377,6 +7364,10 @@ declare const pointPlaceMedia: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -6543,6 +7534,10 @@ declare const objectWithCard: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -6556,6 +7551,10 @@ declare const objectWithCard: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.AUDIO>;
@@ -6574,6 +7573,10 @@ declare const objectWithCard: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.VIDEO>;
@@ -6586,6 +7589,10 @@ declare const objectWithCard: z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -6611,6 +7618,10 @@ declare const objectWithCard: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.DOCUMENT>;
@@ -6623,6 +7634,10 @@ declare const objectWithCard: z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.IMAGE>;
@@ -6637,6 +7652,10 @@ declare const objectWithCard: z.ZodObject<{
     }, z.core.$strip>>;
     title: z.ZodOptional<z.ZodString>;
     alt: z.ZodOptional<z.ZodString>;
+    attribution: z.ZodOptional<z.ZodObject<{
+      title: z.ZodString;
+      url: z.ZodOptional<z.ZodURL>;
+    }, z.core.$strip>>;
     loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
     sourceHash: z.ZodOptional<z.ZodString>;
     kind: z.ZodLiteral<MediaKind.MODEL>;
@@ -6649,6 +7668,10 @@ declare const objectWithCard: z.ZodObject<{
       }, z.core.$strip>>;
       title: z.ZodOptional<z.ZodString>;
       alt: z.ZodOptional<z.ZodString>;
+      attribution: z.ZodOptional<z.ZodObject<{
+        title: z.ZodString;
+        url: z.ZodOptional<z.ZodURL>;
+      }, z.core.$strip>>;
       loadOffline: z.ZodOptional<z.ZodEnum<typeof OfflineLevel>>;
       sourceHash: z.ZodOptional<z.ZodString>;
       kind: z.ZodLiteral<MediaKind.IMAGE>;

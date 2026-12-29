@@ -480,22 +480,26 @@ that name.
 
 The package brings a skill, a set of instructions, for AI assistants that run code, such as Claude Code. With it, an
 assistant creates a mapplication from your programme or brochure or from public sources, changes one you have, puts one
-on your web page, and writes code with this package. To turn it on, run this where the package is installed:
+on your web page, and writes code with this package. To turn it on, run this where the package is installed, with your
+assistant's name after `--agent`:
 
 ```sh
-npx skills sync
+npx skills sync --yes --agent claude-code
 ```
 
 Or take the skill from GitHub, and the assistant installs the package itself:
 
 ```sh
-npx skills add mapifest/sdk-js
+npx skills add mapifest/sdk-js --yes
 ```
 
-Both need Node 22.20 or later. The assistant reads your API token from the environment variable `MAPIFEST_API_TOKEN`, so
-set it there before you start the assistant, and don't write it in the chat. A token with Read and Write is enough: the
-assistant saves, and you look the map over in admin and publish it there. With a token that has Publish as well, it can
-publish when you tell it to, and asks you first.
+Both need Node 22.20 or later, and the one from GitHub needs Git as well. In Claude Code the skill is also a command, so
+a request that starts with `/mapifest` is sure to use it.
+
+The assistant reads your API token from the environment variable `MAPIFEST_API_TOKEN`, so set it there before you start
+the assistant, and don't write it in the chat. A token with Read and Write is enough: the assistant saves, and you look
+the map over in admin and publish it there. With a token that has Publish as well, it can publish when you tell it to,
+and asks you first.
 
 Before each change, the assistant keeps a copy of the mapplication on your computer, since Mapifest keeps no earlier
 version. Keep that folder for as long as you may want something back.

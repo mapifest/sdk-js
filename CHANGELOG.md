@@ -3,8 +3,28 @@
 What changed in each version of `@mapifest/sdk`, the newest first.
 
 The package stays at 0.x while the API is v0. A change that can break your code comes in a new minor version, such as
-0.5.0, and its entry here says what to do about it. Anything else comes in a patch, such as 0.4.1. The range npm writes
-when it installs the package, `^0.4.0`, takes the patches and leaves the next minor version for you to choose.
+0.6.0, and its entry here says what to do about it. Anything else comes in a patch, such as 0.5.1. The range npm writes
+when it installs the package, `^0.5.0`, takes the patches and leaves the next minor version for you to choose.
+
+## 0.5.0
+
+Three things a document can say that it couldn't before, and one that an answer can, each yours to use or leave out.
+They take effect with an app's next publish.
+
+- **Any media can carry a credit.** Give an image, a recording or a video an `attribution`: a `title`, such as
+  "Photo: Jane Doe, CC BY 4.0", and, if you like, the `url` of the page it comes from. Set `showMediaAttribution` to
+  `true` in the document, and the app shows the credit with the item, as a link when it has a `url`.
+- **Directions can open the visitor's own maps app.** Put `RoutingProvider.NATIVE` first in `routing`, and the app's
+  Directions button opens the place in Apple Maps on an up-to-date iPhone or iPad, and in Google Maps on everything
+  else. The app then draws no route of its own, and doesn't need to know where the visitor is.
+- **You decide how places are grouped on the map.** `map.clustering` takes the distance in pixels at which places become
+  one group (`radius`), the last zoom level that groups them (`maxZoom`) and how many places make a group (`minPoints`).
+  With `false`, every place has its own marker at every zoom level. Leave it out, and places are grouped as they were.
+- **You can link to the places in an app's `showcase`.** Each of its `places` now has an `id`, and the place's page in
+  the app is at `showcase.url` followed by `place/` and that `id`.
+
+One thing can need a change in your code, in its types: `RoutingProvider` has `NATIVE` too now. A
+`Record<RoutingProvider, …>` of yours needs an entry for it, and a `switch` that names every provider a `case`.
 
 ## 0.4.0
 

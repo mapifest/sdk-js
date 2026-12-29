@@ -63,6 +63,7 @@ export enum RoutingMode {
 
 export enum RoutingProvider {
   VALHALLA = 'VALHALLA',
+  NATIVE = 'NATIVE',
 }
 
 export enum MapifestMessageKind {

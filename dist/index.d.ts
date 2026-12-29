@@ -350,8 +350,13 @@ type MapplicationRecord = {
       audioPlaces: number;
       routes: number;
     };
-    /** Up to four of the app's places, in its own order: the first it lists that have a title and a picture. */
+    /**
+     * Up to four of the app's places, in its own order: the first it lists that have a title and a picture. A place's
+     * page in the app is at the app's `url` followed by `place/` and the place's `id`. The `id` is absent on some
+     * older apps until they're published again.
+     */
     places?: {
+      id?: string;
       name: string;
       image: {
         url: string;

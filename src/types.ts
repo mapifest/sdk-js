@@ -364,8 +364,12 @@ export type MapplicationRecord = {
      * older apps until they're published again.
      */
     counts?: { places: number; audioPlaces: number; routes: number }
-    /** Up to four of the app's places, in its own order: the first it lists that have a title and a picture. */
-    places?: { name: string; image: { url: string; srcSet?: string }; hasAudio: boolean }[]
+    /**
+     * Up to four of the app's places, in its own order: the first it lists that have a title and a picture. A place's
+     * page in the app is at the app's `url` followed by `place/` and the place's `id`. The `id` is absent on some
+     * older apps until they're published again.
+     */
+    places?: { id?: string; name: string; image: { url: string; srcSet?: string }; hasAudio: boolean }[]
   }
   /**
    * `true` from the start of an export until it ends. An export that ended without clearing it leaves it `true`
